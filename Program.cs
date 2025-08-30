@@ -36,9 +36,11 @@ builder.Services.AddControllers()
 // 資料庫相關
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<IPointTransactionRepository, PointTransactionRepository>();
+builder.Services.AddScoped<ILoyaltyCardRepository, LoyaltyCardRepository>();
 
 // 業務邏輯服務
 builder.Services.AddScoped<IMemberService, MemberService>();
+builder.Services.AddScoped<ILoyaltyCardService, LoyaltyCardService>();
 
 // AutoMapper
 builder.Services.AddAutoMapper(typeof(MappingProfile));

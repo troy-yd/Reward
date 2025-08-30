@@ -7,10 +7,12 @@ namespace Reward.Controllers.MVC
     public class HomeController : Controller
     {
         private readonly IMemberService _memberService;
+        private readonly ILoyaltyCardService _loyaltyCardService;
 
-        public HomeController(IMemberService memberService)
+        public HomeController(IMemberService memberService, ILoyaltyCardService loyaltyCardService)
         {
             _memberService = memberService;
+            _loyaltyCardService = loyaltyCardService;
         }
 
         public IActionResult Index()
@@ -370,6 +372,214 @@ namespace Reward.Controllers.MVC
                     message = $"查詢會員列表時發生錯誤: {ex.Message}" 
                 });
             }
+        }
+
+        // ================== 集點卡相關 API ==================
+
+        [HttpGet]
+        public async Task<IActionResult> GetMemberCards(string identifier)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(identifier))
+                {
+                    return Json(new { success = false, message = "請提供會員識別碼" });
+                }
+
+                // 先取得會員資訊
+                var memberResult = await _memberService.GetMemberByIdentifierAsync(identifier);
+                if (!memberResult.Success || memberResult.Data == null)
+                {
+                    return Json(new { success = false, message = "找不到該會員" });
+                }
+
+                var cards = await _loyaltyCardService.GetMemberCardsAsync(memberResult.Data.Id);
+                
+                return Json(new { 
+                    success = true, 
+                    data = cards,
+                    message = "查詢成功" 
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"查詢集點卡時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> CreateMemberCard(CreateMemberCardRequest request)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(request.MemberIdentifier))
+                {
+                    return Json(new { success = false, message = "請提供會員識別碼" });
+                }
+
+                // 先取得會員資訊
+                var memberResult = await _memberService.GetMemberByIdentifierAsync(request.MemberIdentifier);
+                if (!memberResult.Success || memberResult.Data == null)
+                {
+                    return Json(new { success = false, message = "找不到該會員" });
+                }
+
+                var createRequest = new CreateLoyaltyCardRequest
+                {
+                    CardName = request.CardName,
+                    RequiredStamps = request.RequiredStamps,
+                    ExpiryDate = request.ExpiryDate,
+                    Theme = request.Theme
+                };
+
+                var card = await _loyaltyCardService.CreateMemberCardAsync(memberResult.Data.Id, createRequest);
+                
+                return Json(new { 
+                    success = true, 
+                    data = card,
+                    message = "集點卡建立成功" 
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"建立集點卡時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> StampCard(StampCardRequest request)
+        {
+            try
+            {
+                var success = await _loyaltyCardService.StampCardAsync(request);
+                
+                if (success)
+                {
+                    return Json(new { 
+                        success = true, 
+                        message = "蓋章成功" 
+                    });
+                }
+                else
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = "蓋章失敗，請檢查集點卡狀態" 
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"蓋章時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> ChangeCardTheme(ChangeThemeRequest request)
+        {
+            try
+            {
+                var success = await _loyaltyCardService.ChangeCardThemeAsync(request);
+                
+                if (success)
+                {
+                    return Json(new { 
+                        success = true, 
+                        message = "主題變更成功" 
+                    });
+                }
+                else
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = "主題變更失敗" 
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"變更主題時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> RedeemCard(RedeemCardRequest request)
+        {
+            try
+            {
+                var success = await _loyaltyCardService.RedeemCardAsync(request);
+                
+                if (success)
+                {
+                    return Json(new { 
+                        success = true, 
+                        message = "兌換成功" 
+                    });
+                }
+                else
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = "兌換失敗，請確認集點卡是否已完成" 
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"兌換時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetCardTypes()
+        {
+            try
+            {
+                var cardTypes = await _loyaltyCardService.GetAvailableCardTypesAsync();
+                
+                return Json(new { 
+                    success = true, 
+                    data = cardTypes,
+                    message = "查詢成功" 
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"查詢集點卡類型時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        // ================== Request DTOs ==================
+
+        public class CreateMemberCardRequest
+        {
+            public string MemberIdentifier { get; set; } = string.Empty;
+            public string CardName { get; set; } = string.Empty;
+            public int RequiredStamps { get; set; } = 10;
+            public string? ExpiryDate { get; set; }
+            public string Theme { get; set; } = "theme-1";
         }
 
         public class UpdateMemberRequest

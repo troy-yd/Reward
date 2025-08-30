@@ -58,8 +58,23 @@ namespace Reward.Data
                     IsCompleted bit NOT NULL DEFAULT 0,
                     CompletedAt datetime2 NULL,
                     ExpiryDate datetime2 NULL,
+                    StampData nvarchar(1000) NULL,
+                    ThemeSettings nvarchar(500) NULL DEFAULT 'theme-1',
+                    CardTemplate nvarchar(50) NULL DEFAULT 'standard',
                     CreatedAt datetime2 NOT NULL DEFAULT GETDATE(),
                     UpdatedAt datetime2 NOT NULL DEFAULT GETDATE()
+                )";
+
+            // 建立集點卡印章紀錄表
+            var createLoyaltyCardStampsTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='LoyaltyCardStamps' and xtype='U')
+                CREATE TABLE LoyaltyCardStamps (
+                    Id int IDENTITY(1,1) PRIMARY KEY,
+                    MemberCardProgressId int NOT NULL REFERENCES MemberCardProgress(Id),
+                    StampIndex int NOT NULL,
+                    StampedAt datetime2 NOT NULL DEFAULT GETDATE(),
+                    OperatorId int NULL,
+                    OperatorName nvarchar(100) NULL
                 )";
 
             // 建立點數交易記錄表
@@ -124,6 +139,7 @@ namespace Reward.Data
             await connection.ExecuteAsync(createMembersTable);
             await connection.ExecuteAsync(createPointCardsTable);
             await connection.ExecuteAsync(createMemberCardProgressTable);
+            await connection.ExecuteAsync(createLoyaltyCardStampsTable);
             await connection.ExecuteAsync(createPointTransactionsTable);
             await connection.ExecuteAsync(createUsersTable);
             await connection.ExecuteAsync(createApiKeysTable);
@@ -179,6 +195,18 @@ namespace Reward.Data
             await connection.ExecuteAsync(insertPointCards);
             await connection.ExecuteAsync(insertUsers);
             await connection.ExecuteAsync(insertApiKeys);
+
+            // 插入一些測試會員集點卡進度
+            var insertMemberCardProgress = @"
+                INSERT INTO MemberCardProgress (MemberId, PointCardId, CurrentProgress, StampData, ThemeSettings, ExpiryDate)
+                VALUES 
+                    (1, 1, 6, '[1,1,1,1,1,1,0,0,0,0]', 'theme-1', DATEADD(DAY, 30, GETDATE())),
+                    (1, 2, 3, '[1,1,1,0,0]', 'theme-2', NULL),
+                    (2, 3, 9, '[1,1,1,1,1,1,1,1,1,0]', 'theme-3', DATEADD(DAY, 60, GETDATE())),
+                    (3, 1, 2, '[1,1,0,0,0,0,0,0,0,0]', 'theme-1', DATEADD(DAY, 30, GETDATE())),
+                    (4, 4, 8, '[1,1,1,1,1,1,1,1,0,0,0,0,0,0,0]', 'theme-2', DATEADD(DAY, 45, GETDATE()))";
+
+            await connection.ExecuteAsync(insertMemberCardProgress);
 
             // 插入一些測試交易記錄
             var insertTransactions = @"
