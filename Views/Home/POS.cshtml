@@ -717,6 +717,25 @@
             }
         }
     </style>
+    <style>
+        /* Modal 基礎樣式（簡易，不依賴外部套件） */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 998; }
+        .modal-backdrop.show { display: block; }
+        .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 999; }
+        .modal.show { display: flex; }
+        .modal-dialog { width: 90%; max-width: 520px; background: #fff; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.25); padding: 20px; }
+        .modal-header { font-weight: 900; font-size: 18px; margin-bottom: 12px; }
+        .modal-actions { margin-top: 16px; display: flex; gap: 10px; justify-content: flex-end; }
+        .form-row { margin-bottom: 12px; }
+        .form-row label { display:block; font-weight:700; margin-bottom:6px; color:#444; }
+        .form-row input, .form-row select { width:100%; padding:10px; border:2px solid #e5e7eb; border-radius:8px; }
+        .helper { color:#6b7280; font-size:12px; margin-top:4px; }
+        .btn-secondary { background:#6b7280; color:#fff; }
+        .btn-secondary:hover { filter: brightness(1.05); }
+        .btn-inline { padding:8px 12px; font-size:14px; border-radius:6px; border:1px solid #e5e7eb; background:#f8f9fa; cursor:pointer; }
+        .btn-inline:hover { background:#eef2f7; }
+        .inline-buttons { display:flex; gap:8px; margin-top:6px; }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -854,6 +873,104 @@
                     <div class="history-action">兌換免費便當</div>
                     <div>使用50累積點數</div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Backdrop -->
+    <div id="modalBackdrop" class="modal-backdrop"></div>
+
+    <!-- 調整點數 Modal -->
+    <div id="pointsModal" class="modal" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-header">調整點數</div>
+            <div class="form-row">
+                <label for="pointsMode">操作類型</label>
+                <select id="pointsMode">
+                    <option value="add">加點</option>
+                    <option value="deduct">扣點</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label for="pointsAmount">點數</label>
+                <input id="pointsAmount" type="number" min="1" placeholder="輸入點數" />
+                <div class="inline-buttons">
+                    <button class="btn-inline" onclick="presetPoints(1)">+1</button>
+                    <button class="btn-inline" onclick="presetPoints(5)">+5</button>
+                    <button class="btn-inline" onclick="presetPoints(10)">+10</button>
+                    <button class="btn-inline" onclick="presetPoints(20)">+20</button>
+                </div>
+            </div>
+            <div class="form-row">
+                <label for="pointsNote">備註</label>
+                <input id="pointsNote" type="text" placeholder="例如：購買便當套餐" />
+            </div>
+            <div id="adminPasswordGroup" class="form-row" style="display:none;">
+                <label for="adminPassword">管理密碼（扣點時必填）</label>
+                <input id="adminPassword" type="password" placeholder="請輸入管理密碼" />
+                <div class="helper">預設為 admin，可調整為更安全方案</div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closePointsModal()">取消</button>
+                <button class="btn btn-success" onclick="submitPointsModal()">確認</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 蓋章 Modal -->
+    <div id="stampModal" class="modal" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-header">蓋章到集點卡</div>
+            <div class="form-row">
+                <label for="stampCountInput">蓋章數量</label>
+                <input id="stampCountInput" type="number" min="1" value="1" />
+                <div class="helper" id="stampHelper">可蓋 1 ~ N（依卡片剩餘）</div>
+                <div class="inline-buttons">
+                    <button class="btn-inline" onclick="presetStamp(1)">+1</button>
+                    <button class="btn-inline" onclick="presetStamp(2)">+2</button>
+                    <button class="btn-inline" onclick="presetStamp(3)">+3</button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeStampModal()">取消</button>
+                <button class="btn btn-success" onclick="submitStampModal()">確認蓋章</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增集點卡 Modal -->
+    <div id="addCardModal" class="modal" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-header">新增集點卡</div>
+            <div class="form-row">
+                <label for="cardNameInput">卡片名稱</label>
+                <input id="cardNameInput" type="text" placeholder="例如：便當買十送一" />
+            </div>
+            <div class="form-row">
+                <label for="cardStampsInput">格數（需要幾個章）</label>
+                <select id="cardStampsPreset" onchange="toggleCustomStamps()">
+                    <option value="5">5 格</option>
+                    <option value="8">8 格</option>
+                    <option value="10" selected>10 格</option>
+                    <option value="custom">自訂</option>
+                </select>
+                <input id="cardStampsInput" type="number" min="1" style="display:none; margin-top:8px;" placeholder="輸入自訂格數" />
+            </div>
+            <div class="form-row">
+                <label for="cardExpireInput">到期日（可留空）</label>
+                <input id="cardExpireInput" type="date" />
+            </div>
+            <div class="form-row">
+                <label for="cardThemeInput">主題</label>
+                <select id="cardThemeInput">
+                    <option value="theme-1">主題 1</option>
+                    <option value="theme-2">主題 2</option>
+                    <option value="theme-3">主題 3</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeAddCardModal()">取消</button>
+                <button class="btn btn-success" onclick="submitAddCardModal()">建立</button>
             </div>
         </div>
     </div>
@@ -1416,6 +1533,96 @@
                 searchMember();
             }
         });
+    </script>
+    <script>
+        // 覆寫原有函式為彈窗版本，並新增彈窗控制
+        let pointsModalMode = 'add';
+
+        function quickPoints(amount) {
+            if (!currentMember) { showAlert('請先查詢會員', 'danger'); return; }
+            openPointsModal('add', amount);
+        }
+        function showDeductPoints() { if (!currentMember) { showAlert('請先查詢會員', 'danger'); return; } openPointsModal('deduct'); }
+        function stampMultiple() { openStampModal(); }
+        function addNewCard() { openAddCardModal(); }
+
+        // 點數彈窗
+        function openPointsModal(mode = 'add', presetAmount = null) {
+            pointsModalMode = mode;
+            $('#pointsMode').val(mode);
+            $('#adminPasswordGroup').toggle(mode === 'deduct');
+            if (presetAmount) { $('#pointsAmount').val(presetAmount); }
+            $('#modalBackdrop').addClass('show');
+            $('#pointsModal').addClass('show');
+        }
+        function closePointsModal() {
+            $('#pointsModal').removeClass('show');
+            $('#modalBackdrop').removeClass('show');
+            $('#pointsAmount').val('');
+            $('#pointsNote').val('');
+            $('#adminPassword').val('');
+        }
+        function presetPoints(n) {
+            const cur = parseInt($('#pointsAmount').val() || '0');
+            $('#pointsAmount').val(cur + n);
+        }
+        function submitPointsModal() {
+            if (!currentMember) { showAlert('請先查詢會員', 'danger'); return; }
+            const mode = $('#pointsMode').val();
+            const amount = parseInt($('#pointsAmount').val());
+            const note = $('#pointsNote').val() || (mode === 'add' ? '快速加點' : '管理扣點');
+            if (!amount || amount <= 0) { showAlert('請輸入有效點數', 'danger'); return; }
+            if (mode === 'deduct') {
+                const pwd = $('#adminPassword').val();
+                if (pwd !== 'admin') { showAlert('管理密碼錯誤', 'danger'); return; }
+                if (amount > currentMember.CurrentPoints) { showAlert('扣點不可超過目前點數', 'danger'); return; }
+            }
+            const opData = { MemberIdentifier: currentMember.MemberCode, Points: amount, Description: note, OperatorName: 'POS操作員' };
+            const url = mode === 'add' ? '/Home/AddPoints' : '/Home/DeductPoints';
+            $.ajax({ url, type:'POST', data:opData,
+                success: function(r){ if (r.success){ currentMember = r.data; $('#memberPoints').text(r.data.CurrentPoints); showAlert((mode==='add'?'加點成功 ':'扣點成功 ')+amount+' 點', 'success'); loadMemberHistory(); closePointsModal(); } else { showAlert(r.message || '操作失敗', 'danger'); } },
+                error: function(){ showAlert('操作發生錯誤', 'danger'); }
+            });
+        }
+
+        // 蓋章彈窗
+        function openStampModal() {
+            if (!selectedCard) { showAlert('請先選擇一張集點卡', 'danger'); return; }
+            const remain = selectedCard.Total - selectedCard.Progress;
+            $('#stampHelper').text('可蓋 1 ~ ' + remain + '（依卡片剩餘）');
+            $('#stampCountInput').attr('max', remain).val(1);
+            $('#modalBackdrop').addClass('show');
+            $('#stampModal').addClass('show');
+        }
+        function closeStampModal(){ $('#stampModal').removeClass('show'); $('#modalBackdrop').removeClass('show'); }
+        function presetStamp(n){ const remain = Math.max(0, (selectedCard?.Total||0) - (selectedCard?.Progress||0)); let cur = parseInt($('#stampCountInput').val()||'0'); cur = Math.min(remain, cur + n); $('#stampCountInput').val(cur); }
+        function submitStampModal(){
+            if (!selectedCard) { showAlert('請先選擇一張集點卡', 'danger'); return; }
+            const count = parseInt($('#stampCountInput').val());
+            const remain = selectedCard.Total - selectedCard.Progress;
+            if (!count || count <= 0 || count > remain) { showAlert('蓋章數量無效', 'danger'); return; }
+            const req = { MemberCardProgressId: selectedCard.Id, StampCount: count, OperatorName: 'POS操作員' };
+            $.ajax({ url:'/Home/StampCard', type:'POST', data:req,
+                success:function(r){ if (r.success){ showAlert('成功蓋章 '+count+' 次', 'success'); loadMemberCards(); setTimeout(()=>selectCard(selectedCard.Id), 300); closeStampModal(); } else { showAlert(r.message || '操作失敗', 'danger'); } },
+                error:function(){ showAlert('操作發生錯誤', 'danger'); }
+            });
+        }
+
+        // 新增集點卡彈窗
+        function openAddCardModal(){ if (!currentMember) { showAlert('請先查詢會員', 'danger'); return; } $('#cardNameInput').val(''); $('#cardStampsPreset').val('10'); $('#cardStampsInput').hide().val(''); $('#cardExpireInput').val(''); $('#cardThemeInput').val('theme-1'); $('#modalBackdrop').addClass('show'); $('#addCardModal').addClass('show'); }
+        function closeAddCardModal(){ $('#addCardModal').removeClass('show'); $('#modalBackdrop').removeClass('show'); }
+        function toggleCustomStamps(){ const v = $('#cardStampsPreset').val(); if (v==='custom'){ $('#cardStampsInput').show().focus(); } else { $('#cardStampsInput').hide().val(''); } }
+        function submitAddCardModal(){
+            const name = ($('#cardNameInput').val()||'').trim(); if (!name){ showAlert('請輸入卡片名稱', 'danger'); return; }
+            let total; const preset=$('#cardStampsPreset').val(); total = (preset==='custom') ? parseInt($('#cardStampsInput').val()) : parseInt(preset);
+            if (!total || total<=0){ showAlert('請輸入有效格數', 'danger'); return; }
+            const expire=$('#cardExpireInput').val(); const theme=$('#cardThemeInput').val();
+            const req = { MemberIdentifier: currentMember.MemberCode, CardName: name, RequiredStamps: total, ExpiryDate: expire, Theme: theme };
+            $.ajax({ url:'/Home/CreateMemberCard', type:'POST', data:req,
+                success:function(r){ if (r.success){ showAlert('集點卡建立成功', 'success'); loadMemberCards(); closeAddCardModal(); } else { showAlert(r.message || '建立失敗', 'danger'); } },
+                error:function(){ showAlert('建立發生錯誤', 'danger'); }
+            });
+        }
     </script>
 </body>
 </html>
