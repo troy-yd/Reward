@@ -1,0 +1,296 @@
+using AutoMapper;
+using Microsoft.Data.SqlClient;
+using Reward.Models.Entities;
+using Reward.Models.DTOs;
+using Reward.Repositories.Interfaces;
+using Reward.Services.Interfaces;
+
+namespace Reward.Services.Implementations
+{
+    public class MemberService : IMemberService
+    {
+        private readonly IMemberRepository _memberRepository;
+        private readonly IPointTransactionRepository _transactionRepository;
+        private readonly IMapper _mapper;
+
+        public MemberService(
+            IMemberRepository memberRepository,
+            IPointTransactionRepository transactionRepository,
+            IMapper mapper)
+        {
+            _memberRepository = memberRepository;
+            _transactionRepository = transactionRepository;
+            _mapper = mapper;
+        }
+
+        public async Task<ApiResponseDto<MemberDto>> GetMemberByIdentifierAsync(string identifier)
+        {
+            try
+            {
+                var member = await _memberRepository.GetByIdentifierAsync(identifier);
+                if (member == null)
+                {
+                    return ApiResponseDto<MemberDto>.ErrorResult("找不到該會員", "MEMBER_NOT_FOUND");
+                }
+
+                var memberDto = _mapper.Map<MemberDto>(member);
+                return ApiResponseDto<MemberDto>.SuccessResult(memberDto);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<MemberDto>.ErrorResult($"查詢會員時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        public async Task<ApiResponseDto<PaginatedResponse<MemberDto>>> GetMembersAsync(MemberSearchDto searchDto)
+        {
+            try
+            {
+                var result = await _memberRepository.GetMembersAsync(searchDto);
+                var memberDtos = _mapper.Map<List<MemberDto>>(result.Items);
+                
+                var response = new PaginatedResponse<MemberDto>
+                {
+                    Items = memberDtos,
+                    TotalCount = result.TotalCount,
+                    PageIndex = result.PageIndex,
+                    PageSize = result.PageSize
+                };
+
+                return ApiResponseDto<PaginatedResponse<MemberDto>>.SuccessResult(response);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<PaginatedResponse<MemberDto>>.ErrorResult($"查詢會員列表時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        public async Task<ApiResponseDto<MemberDto>> CreateMemberAsync(CreateMemberDto createDto)
+        {
+            try
+            {
+                // 檢查電話是否已存在
+                var existingMember = await _memberRepository.GetByPhoneAsync(createDto.Phone);
+                if (existingMember != null)
+                {
+                    return ApiResponseDto<MemberDto>.ErrorResult("該電話號碼已被註冊", "PHONE_EXISTS");
+                }
+
+                // 生成會員代碼
+                var memberCode = await _memberRepository.GenerateNextMemberCodeAsync();
+
+                var member = new Member
+                {
+                    MemberCode = memberCode,
+                    Name = createDto.Name,
+                    Phone = createDto.Phone,
+                    Email = createDto.Email,
+                    CurrentPoints = createDto.InitialPoints,
+                    TotalEarnedPoints = createDto.InitialPoints,
+                    Status = 1,
+                    CreatedAt = DateTime.Now,
+                    UpdatedAt = DateTime.Now
+                };
+
+                var memberId = await _memberRepository.CreateAsync(member);
+                member.Id = memberId;
+
+                // 如果有初始點數，記錄交易
+                if (createDto.InitialPoints > 0)
+                {
+                    var transaction = new PointTransaction
+                    {
+                        MemberId = memberId,
+                        TransactionType = (int)TransactionType.AddPoints,
+                        Points = createDto.InitialPoints,
+                        Description = "新會員註冊獎勵",
+                        OperatorName = "系統",
+                        CreatedAt = DateTime.Now
+                    };
+                    await _transactionRepository.CreateAsync(transaction);
+                }
+
+                var memberDto = _mapper.Map<MemberDto>(member);
+                return ApiResponseDto<MemberDto>.SuccessResult(memberDto, "會員建立成功");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<MemberDto>.ErrorResult($"建立會員時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        public async Task<ApiResponseDto<MemberDto>> UpdateMemberAsync(int id, UpdateMemberDto updateDto)
+        {
+            try
+            {
+                var member = await _memberRepository.GetByIdAsync(id);
+                if (member == null)
+                {
+                    return ApiResponseDto<MemberDto>.ErrorResult("找不到該會員", "MEMBER_NOT_FOUND");
+                }
+
+                member.Name = updateDto.Name;
+                member.Email = updateDto.Email;
+                member.Status = updateDto.Status;
+                member.UpdatedAt = DateTime.Now;
+
+                var success = await _memberRepository.UpdateAsync(member);
+                if (!success)
+                {
+                    return ApiResponseDto<MemberDto>.ErrorResult("更新會員失敗", "UPDATE_FAILED");
+                }
+
+                var memberDto = _mapper.Map<MemberDto>(member);
+                return ApiResponseDto<MemberDto>.SuccessResult(memberDto, "會員更新成功");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<MemberDto>.ErrorResult($"更新會員時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        public async Task<ApiResponseDto<bool>> DeleteMemberAsync(int id)
+        {
+            try
+            {
+                var member = await _memberRepository.GetByIdAsync(id);
+                if (member == null)
+                {
+                    return ApiResponseDto<bool>.ErrorResult("找不到該會員", "MEMBER_NOT_FOUND");
+                }
+
+                var success = await _memberRepository.DeleteAsync(id);
+                return ApiResponseDto<bool>.SuccessResult(success, "會員刪除成功");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<bool>.ErrorResult($"刪除會員時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        public async Task<ApiResponseDto<MemberDto>> AddPointsAsync(PointOperationDto operationDto)
+        {
+            try
+            {
+                var member = await _memberRepository.GetByIdentifierAsync(operationDto.MemberIdentifier);
+                if (member == null)
+                {
+                    return ApiResponseDto<MemberDto>.ErrorResult("找不到該會員", "MEMBER_NOT_FOUND");
+                }
+
+                if (operationDto.Points <= 0)
+                {
+                    return ApiResponseDto<MemberDto>.ErrorResult("點數必須大於0", "INVALID_POINTS");
+                }
+
+                // 更新點數
+                member.CurrentPoints += operationDto.Points;
+                member.TotalEarnedPoints += operationDto.Points;
+
+                var updateSuccess = await _memberRepository.UpdatePointsAsync(
+                    member.Id, member.CurrentPoints, member.TotalEarnedPoints);
+
+                if (!updateSuccess)
+                {
+                    return ApiResponseDto<MemberDto>.ErrorResult("更新點數失敗", "UPDATE_FAILED");
+                }
+
+                // 記錄交易
+                var transaction = new PointTransaction
+                {
+                    MemberId = member.Id,
+                    TransactionType = (int)TransactionType.AddPoints,
+                    Points = operationDto.Points,
+                    Description = operationDto.Description ?? "手動加點",
+                    OperatorName = operationDto.OperatorName ?? "系統",
+                    CreatedAt = DateTime.Now
+                };
+
+                await _transactionRepository.CreateAsync(transaction);
+
+                var memberDto = _mapper.Map<MemberDto>(member);
+                return ApiResponseDto<MemberDto>.SuccessResult(memberDto, $"成功加點 {operationDto.Points} 點");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<MemberDto>.ErrorResult($"加點時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        public async Task<ApiResponseDto<MemberDto>> DeductPointsAsync(PointOperationDto operationDto)
+        {
+            try
+            {
+                var member = await _memberRepository.GetByIdentifierAsync(operationDto.MemberIdentifier);
+                if (member == null)
+                {
+                    return ApiResponseDto<MemberDto>.ErrorResult("找不到該會員", "MEMBER_NOT_FOUND");
+                }
+
+                if (operationDto.Points <= 0)
+                {
+                    return ApiResponseDto<MemberDto>.ErrorResult("點數必須大於0", "INVALID_POINTS");
+                }
+
+                if (member.CurrentPoints < operationDto.Points)
+                {
+                    return ApiResponseDto<MemberDto>.ErrorResult("點數不足", "INSUFFICIENT_POINTS");
+                }
+
+                // 更新點數
+                member.CurrentPoints -= operationDto.Points;
+
+                var updateSuccess = await _memberRepository.UpdatePointsAsync(
+                    member.Id, member.CurrentPoints, member.TotalEarnedPoints);
+
+                if (!updateSuccess)
+                {
+                    return ApiResponseDto<MemberDto>.ErrorResult("更新點數失敗", "UPDATE_FAILED");
+                }
+
+                // 記錄交易
+                var transaction = new PointTransaction
+                {
+                    MemberId = member.Id,
+                    TransactionType = (int)TransactionType.DeductPoints,
+                    Points = operationDto.Points,
+                    Description = operationDto.Description ?? "手動扣點",
+                    OperatorName = operationDto.OperatorName ?? "系統",
+                    CreatedAt = DateTime.Now
+                };
+
+                await _transactionRepository.CreateAsync(transaction);
+
+                var memberDto = _mapper.Map<MemberDto>(member);
+                return ApiResponseDto<MemberDto>.SuccessResult(memberDto, $"成功扣點 {operationDto.Points} 點");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<MemberDto>.ErrorResult($"扣點時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        public async Task<ApiResponseDto<PaginatedResponse<PointTransactionDto>>> GetMemberPointHistoryAsync(PointTransactionSearchDto searchDto)
+        {
+            try
+            {
+                var result = await _transactionRepository.GetMemberTransactionsAsync(searchDto.MemberId, searchDto.PageIndex, searchDto.PageSize);
+                var transactionDtos = _mapper.Map<List<PointTransactionDto>>(result.Items);
+
+                var paginatedResult = new PaginatedResponse<PointTransactionDto>
+                {
+                    Items = transactionDtos,
+                    TotalCount = result.TotalCount,
+                    PageIndex = result.PageIndex,
+                    PageSize = result.PageSize
+                };
+
+                return ApiResponseDto<PaginatedResponse<PointTransactionDto>>.SuccessResult(paginatedResult);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<PaginatedResponse<PointTransactionDto>>.ErrorResult($"查詢歷史記錄時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+    }
+}

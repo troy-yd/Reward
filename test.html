@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API 測試工具</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h1>會員集點系統 API 測試</h1>
+    
+    <h2>1. 測試加點功能</h2>
+    <button onclick="testAddPoints()">測試加點</button>
+    <div id="addPointsResult"></div>
+    
+    <h2>2. 測試新增會員</h2>
+    <button onclick="testCreateMember()">測試新增會員</button>
+    <div id="createMemberResult"></div>
+    
+    <h2>3. 測試會員列表</h2>
+    <button onclick="testGetMembers()">測試會員列表</button>
+    <div id="getMembersResult"></div>
+
+    <script>
+        function testAddPoints() {
+            const data = {
+                memberIdentifier: "A0001",
+                points: 10,
+                description: "測試加點",
+                operatorName: "測試人員"
+            };
+            
+            $.ajax({
+                url: 'http://localhost:5148/Home/AddPoints',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    $('#addPointsResult').html('<pre>' + JSON.stringify(response, null, 2) + '</pre>');
+                },
+                error: function(xhr) {
+                    $('#addPointsResult').html('<pre>錯誤: ' + xhr.responseText + '</pre>');
+                }
+            });
+        }
+        
+        function testCreateMember() {
+            const data = {
+                name: "測試會員",
+                phone: "0999999999",
+                email: "test@test.com",
+                initialPoints: 50
+            };
+            
+            $.ajax({
+                url: 'http://localhost:5148/Home/CreateMember',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    $('#createMemberResult').html('<pre>' + JSON.stringify(response, null, 2) + '</pre>');
+                },
+                error: function(xhr) {
+                    $('#createMemberResult').html('<pre>錯誤: ' + xhr.responseText + '</pre>');
+                }
+            });
+        }
+        
+        function testGetMembers() {
+            $.ajax({
+                url: 'http://localhost:5148/Home/GetMembers',
+                type: 'GET',
+                success: function(response) {
+                    $('#getMembersResult').html('<pre>' + JSON.stringify(response, null, 2) + '</pre>');
+                },
+                error: function(xhr) {
+                    $('#getMembersResult').html('<pre>錯誤: ' + xhr.responseText + '</pre>');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

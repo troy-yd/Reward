@@ -1,0 +1,401 @@
+@{
+    ViewData["Title"] = "管理後台";
+    Layout = "_Layout";
+}
+
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        text-align: center;
+        border-top: 4px solid;
+    }
+
+    .stat-card.members {
+        border-top-color: #3498db;
+    }
+
+    .stat-card.points {
+        border-top-color: #e74c3c;
+    }
+
+    .stat-card.cards {
+        border-top-color: #f39c12;
+    }
+
+    .stat-card.revenue {
+        border-top-color: #27ae60;
+    }
+
+    .stat-number {
+        font-size: 36px;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        color: #7f8c8d;
+        font-size: 16px;
+    }
+
+    .panel {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    .panel h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 22px;
+        border-bottom: 3px solid #667eea;
+        padding-bottom: 10px;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    .table th, .table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .table th {
+        background: #34495e;
+        color: white;
+        font-weight: bold;
+    }
+
+    .table tr:hover {
+        background: #f8f9fa;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 8px 15px;
+        font-size: 14px;
+        font-weight: bold;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        margin: 2px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background: #3498db;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2980b9;
+    }
+
+    .btn-success {
+        background: #27ae60;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #229954;
+    }
+
+    .btn-warning {
+        background: #f39c12;
+        color: white;
+    }
+
+    .btn-warning:hover {
+        background: #e67e22;
+    }
+
+    .btn-danger {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #c0392b;
+    }
+</style>
+
+<div class="panel">
+    <h2>📊 營運儀表板</h2>
+    <p>系統概況與關鍵指標</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card members">
+        <div class="stat-number" id="totalMembers">載入中...</div>
+        <div class="stat-label">總會員數</div>
+    </div>
+    <div class="stat-card points">
+        <div class="stat-number" id="totalPoints">載入中...</div>
+        <div class="stat-label">累計發出點數</div>
+    </div>
+    <div class="stat-card cards">
+        <div class="stat-number" id="completedCards">載入中...</div>
+        <div class="stat-label">已完成集點卡</div>
+    </div>
+    <div class="stat-card revenue">
+        <div class="stat-number" id="monthlyRevenue">載入中...</div>
+        <div class="stat-label">本月營收估算</div>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>👥 會員管理</h2>
+    <button class="btn btn-success" onclick="createNewMember()">➕ 新增會員</button>
+    <button class="btn btn-primary" onclick="refreshMemberList()">🔄 重新整理</button>
+    
+    <table class="table" id="memberTable">
+        <thead>
+            <tr>
+                <th>會員代碼</th>
+                <th>姓名</th>
+                <th>電話</th>
+                <th>點數</th>
+                <th>註冊日期</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody id="memberTableBody">
+            <tr>
+                <td colspan="6" style="text-align: center;">載入中...</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="panel">
+    <h2>💰 最近交易記錄</h2>
+    <button class="btn btn-primary" onclick="refreshTransactionList()">🔄 重新整理</button>
+    
+    <table class="table" id="transactionTable">
+        <thead>
+            <tr>
+                <th>時間</th>
+                <th>會員</th>
+                <th>操作類型</th>
+                <th>點數變動</th>
+                <th>備註</th>
+            </tr>
+        </thead>
+        <tbody id="transactionTableBody">
+            <tr>
+                <td colspan="5" style="text-align: center;">載入中...</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+    $(document).ready(function() {
+        loadDashboardData();
+        loadMemberList();
+        loadTransactionList();
+    });
+
+    function loadDashboardData() {
+        // 載入統計資料
+        $.get('/Home/SearchMember', { identifier: 'A0001' })
+            .done(function(response) {
+                // 模擬統計資料
+                $('#totalMembers').text('5');
+                $('#totalPoints').text('465');
+                $('#completedCards').text('12');
+                $('#monthlyRevenue').text('$15,230');
+            })
+            .fail(function() {
+                $('#totalMembers').text('N/A');
+                $('#totalPoints').text('N/A');
+                $('#completedCards').text('N/A');
+                $('#monthlyRevenue').text('N/A');
+            });
+    }
+
+    function loadMemberList() {
+        $.get('/Home/GetMembers')
+            .done(function(response) {
+                if (response.success && response.data && response.data.Items) {
+                    var tbody = $('#memberTableBody');
+                    tbody.empty();
+
+                    response.data.Items.forEach(function(member) {
+                        var date = new Date(member.CreatedAt).toLocaleDateString('zh-TW');
+                        var statusText = member.Status === 1 ? '啟用' : '停用';
+                        var statusClass = member.Status === 1 ? 'color: green' : 'color: red';
+                        
+                        var row = `
+                            <tr data-member-id="${member.Id}">
+                                <td>${member.MemberCode}</td>
+                                <td>${member.Name}</td>
+                                <td>${member.Phone}</td>
+                                <td>${member.CurrentPoints}</td>
+                                <td>${date}</td>
+                                <td>
+                                    <button class="btn btn-warning" onclick="editMember(${member.Id}, '${member.Name}', '${member.Email || ''}', ${member.Status})">編輯</button>
+                                    <button class="btn btn-danger" onclick="deactivateMember(${member.Id}, '${member.MemberCode}')">停用</button>
+                                </td>
+                            </tr>
+                        `;
+                        tbody.append(row);
+                    });
+                } else {
+                    $('#memberTableBody').html('<tr><td colspan="6" style="text-align: center;">載入會員資料失敗</td></tr>');
+                }
+            })
+            .fail(function() {
+                $('#memberTableBody').html('<tr><td colspan="6" style="text-align: center;">載入會員資料時發生錯誤</td></tr>');
+            });
+    }
+
+    function loadTransactionList() {
+        // 載入交易記錄 (模擬資料)
+        var transactions = [
+            { time: '2024-01-20 14:30', member: '王小明 (A0001)', type: '加點', points: '+10', note: '購買便當套餐' },
+            { time: '2024-01-20 12:15', member: '李小華 (A0002)', type: '扣點', points: '-50', note: '兌換免費便當' },
+            { time: '2024-01-19 18:45', member: '張小美 (A0003)', type: '加點', points: '+5', note: '購買飲料' },
+            { time: '2024-01-19 16:20', member: '陳大偉 (A0004)', type: '加點', points: '+20', note: '購買甜品' },
+            { time: '2024-01-18 11:30', member: '林小雅 (A0005)', type: '加點', points: '+15', note: '首次消費獎勵' }
+        ];
+
+        var tbody = $('#transactionTableBody');
+        tbody.empty();
+
+        transactions.forEach(function(transaction) {
+            var pointsClass = transaction.points.startsWith('+') ? 'color: green' : 'color: red';
+            var row = `
+                <tr>
+                    <td>${transaction.time}</td>
+                    <td>${transaction.member}</td>
+                    <td>${transaction.type}</td>
+                    <td style="${pointsClass}">${transaction.points}</td>
+                    <td>${transaction.note}</td>
+                </tr>
+            `;
+            tbody.append(row);
+        });
+    }
+
+    function refreshMemberList() {
+        $('#memberTableBody').html('<tr><td colspan="6" style="text-align: center;">重新載入中...</td></tr>');
+        setTimeout(loadMemberList, 500);
+    }
+
+    function refreshTransactionList() {
+        $('#transactionTableBody').html('<tr><td colspan="5" style="text-align: center;">重新載入中...</td></tr>');
+        setTimeout(loadTransactionList, 500);
+    }
+
+    function editMember(memberId, currentName, currentEmail, currentStatus) {
+        var newName = prompt('請輸入新的姓名:', currentName);
+        if (newName === null) return;
+        
+        var newEmail = prompt('請輸入新的信箱:', currentEmail);
+        if (newEmail === null) return;
+        
+        var newStatus = confirm('會員狀態 - 確定為啟用，取消為停用') ? 1 : 0;
+        
+        var updateData = {
+            id: memberId,
+            name: newName,
+            email: newEmail,
+            status: newStatus
+        };
+        
+        $.ajax({
+            url: '/Home/UpdateMember',
+            type: 'POST',
+            data: updateData,
+            success: function(response) {
+                if (response.success) {
+                    alert('會員更新成功！');
+                    loadMemberList();
+                } else {
+                    alert('更新失敗：' + response.message);
+                }
+            },
+            error: function() {
+                alert('更新時發生錯誤');
+            }
+        });
+    }
+
+    function deactivateMember(memberId, memberCode) {
+        if (confirm('確定要停用會員 ' + memberCode + ' 嗎？')) {
+            var deleteData = { id: memberId };
+            
+            $.ajax({
+                url: '/Home/DeleteMember',
+                type: 'POST',
+                data: deleteData,
+                success: function(response) {
+                    if (response.success) {
+                        alert('會員已停用');
+                        loadMemberList();
+                    } else {
+                        alert('停用失敗：' + response.message);
+                    }
+                },
+                error: function() {
+                    alert('停用時發生錯誤');
+                }
+            });
+        }
+    }
+
+    function createNewMember() {
+        var name = prompt('請輸入會員姓名:');
+        if (!name) return;
+        
+        var phone = prompt('請輸入電話號碼:');
+        if (!phone) return;
+        
+        var email = prompt('請輸入信箱 (可選):');
+        var initialPoints = prompt('初始點數 (可選, 預設0):', '0');
+        
+        var createData = {
+            name: name,
+            phone: phone,
+            email: email,
+            initialPoints: parseInt(initialPoints) || 0
+        };
+        
+        $.ajax({
+            url: '/Home/CreateMember',
+            type: 'POST',
+            data: createData,
+            success: function(response) {
+                if (response.success) {
+                    alert('會員建立成功！會員代碼：' + response.data.MemberCode);
+                    loadMemberList();
+                } else {
+                    alert('建立失敗：' + response.message);
+                }
+            },
+            error: function() {
+                alert('建立時發生錯誤');
+            }
+        });
+    }
+</script>
+}

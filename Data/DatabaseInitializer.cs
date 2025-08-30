@@ -1,0 +1,199 @@
+using Microsoft.Data.SqlClient;
+using Dapper;
+
+namespace Reward.Data
+{
+    public class DatabaseInitializer
+    {
+        private readonly string _connectionString;
+
+        public DatabaseInitializer(string connectionString)
+        {
+            _connectionString = connectionString;
+        }
+
+        public async Task InitializeAsync()
+        {
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            // 建立會員表
+            var createMembersTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Members' and xtype='U')
+                CREATE TABLE Members (
+                    Id int IDENTITY(1,1) PRIMARY KEY,
+                    MemberCode nvarchar(10) NOT NULL UNIQUE,
+                    Name nvarchar(100) NOT NULL,
+                    Phone nvarchar(20) NOT NULL UNIQUE,
+                    Email nvarchar(100) NULL,
+                    CurrentPoints int NOT NULL DEFAULT 0,
+                    TotalEarnedPoints int NOT NULL DEFAULT 0,
+                    Status int NOT NULL DEFAULT 1, -- 1:啟用, 0:停用
+                    CreatedAt datetime2 NOT NULL DEFAULT GETDATE(),
+                    UpdatedAt datetime2 NOT NULL DEFAULT GETDATE()
+                )";
+
+            // 建立集點卡設定表
+            var createPointCardsTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='PointCards' and xtype='U')
+                CREATE TABLE PointCards (
+                    Id int IDENTITY(1,1) PRIMARY KEY,
+                    CardName nvarchar(100) NOT NULL,
+                    RequiredPoints int NOT NULL,
+                    RewardDescription nvarchar(500) NOT NULL,
+                    ExpiryDays int NULL, -- NULL表示無期限
+                    IsActive bit NOT NULL DEFAULT 1,
+                    CreatedAt datetime2 NOT NULL DEFAULT GETDATE(),
+                    UpdatedAt datetime2 NOT NULL DEFAULT GETDATE()
+                )";
+
+            // 建立會員集點卡進度表
+            var createMemberCardProgressTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='MemberCardProgress' and xtype='U')
+                CREATE TABLE MemberCardProgress (
+                    Id int IDENTITY(1,1) PRIMARY KEY,
+                    MemberId int NOT NULL REFERENCES Members(Id),
+                    PointCardId int NOT NULL REFERENCES PointCards(Id),
+                    CurrentProgress int NOT NULL DEFAULT 0,
+                    IsCompleted bit NOT NULL DEFAULT 0,
+                    CompletedAt datetime2 NULL,
+                    ExpiryDate datetime2 NULL,
+                    CreatedAt datetime2 NOT NULL DEFAULT GETDATE(),
+                    UpdatedAt datetime2 NOT NULL DEFAULT GETDATE()
+                )";
+
+            // 建立點數交易記錄表
+            var createPointTransactionsTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='PointTransactions' and xtype='U')
+                CREATE TABLE PointTransactions (
+                    Id int IDENTITY(1,1) PRIMARY KEY,
+                    MemberId int NOT NULL REFERENCES Members(Id),
+                    TransactionType int NOT NULL, -- 1:加點, 2:扣點, 3:兌換
+                    Points int NOT NULL,
+                    Description nvarchar(500) NULL,
+                    OperatorId int NULL, -- 操作員ID
+                    OperatorName nvarchar(100) NULL,
+                    CreatedAt datetime2 NOT NULL DEFAULT GETDATE()
+                )";
+
+            // 建立系統用戶表
+            var createUsersTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Users' and xtype='U')
+                CREATE TABLE Users (
+                    Id int IDENTITY(1,1) PRIMARY KEY,
+                    Username nvarchar(50) NOT NULL UNIQUE,
+                    PasswordHash nvarchar(255) NOT NULL,
+                    Email nvarchar(100) NULL,
+                    Role nvarchar(20) NOT NULL DEFAULT 'User', -- Admin, User
+                    IsActive bit NOT NULL DEFAULT 1,
+                    LastLoginAt datetime2 NULL,
+                    CreatedAt datetime2 NOT NULL DEFAULT GETDATE()
+                )";
+
+            // 建立API金鑰表
+            var createApiKeysTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='ApiKeys' and xtype='U')
+                CREATE TABLE ApiKeys (
+                    Id int IDENTITY(1,1) PRIMARY KEY,
+                    KeyName nvarchar(100) NOT NULL,
+                    ApiKey nvarchar(255) NOT NULL UNIQUE,
+                    IsActive bit NOT NULL DEFAULT 1,
+                    AllowedIPs nvarchar(500) NULL,
+                    RateLimitPerMinute int NOT NULL DEFAULT 100,
+                    CreatedAt datetime2 NOT NULL DEFAULT GETDATE(),
+                    ExpiryDate datetime2 NULL
+                )";
+
+            // 建立稽核日誌表
+            var createAuditLogsTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='AuditLogs' and xtype='U')
+                CREATE TABLE AuditLogs (
+                    Id int IDENTITY(1,1) PRIMARY KEY,
+                    TableName nvarchar(100) NOT NULL,
+                    Operation nvarchar(20) NOT NULL, -- INSERT, UPDATE, DELETE
+                    PrimaryKeyValue nvarchar(50) NOT NULL,
+                    OldValues nvarchar(max) NULL,
+                    NewValues nvarchar(max) NULL,
+                    UserId int NULL,
+                    UserName nvarchar(100) NULL,
+                    IpAddress nvarchar(50) NULL,
+                    UserAgent nvarchar(500) NULL,
+                    CreatedAt datetime2 NOT NULL DEFAULT GETDATE()
+                )";
+
+            await connection.ExecuteAsync(createMembersTable);
+            await connection.ExecuteAsync(createPointCardsTable);
+            await connection.ExecuteAsync(createMemberCardProgressTable);
+            await connection.ExecuteAsync(createPointTransactionsTable);
+            await connection.ExecuteAsync(createUsersTable);
+            await connection.ExecuteAsync(createApiKeysTable);
+            await connection.ExecuteAsync(createAuditLogsTable);
+        }
+
+        public async Task SeedTestDataAsync()
+        {
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            // 檢查是否已有測試資料
+            var memberCount = await connection.QuerySingleAsync<int>("SELECT COUNT(*) FROM Members");
+            if (memberCount > 0) return;
+
+            // 插入測試會員
+            var insertMembers = @"
+                INSERT INTO Members (MemberCode, Name, Phone, Email, CurrentPoints, TotalEarnedPoints)
+                VALUES 
+                    ('A0001', '王小明', '0912345678', 'wang@example.com', 85, 185),
+                    ('A0002', '李小華', '0987654321', 'lee@example.com', 120, 220),
+                    ('A0003', '張小美', '0956789123', 'chang@example.com', 45, 95),
+                    ('A0004', '陳大偉', '0923456789', 'chen@example.com', 200, 400),
+                    ('A0005', '林小雅', '0934567890', 'lin@example.com', 15, 65)";
+
+            // 插入集點卡設定
+            var insertPointCards = @"
+                INSERT INTO PointCards (CardName, RequiredPoints, RewardDescription, ExpiryDays)
+                VALUES 
+                    ('便當買十送一', 10, '免費便當一份', 30),
+                    ('飲料集點優惠', 5, '飲料半價優惠', NULL),
+                    ('甜品特惠卡', 8, '免費甜品一份', 60),
+                    ('午餐套餐優惠', 15, '午餐套餐8折', 45),
+                    ('新客戶體驗', 3, '招待小點心', 7)";
+
+            // 插入系統用戶
+            var insertUsers = @"
+                INSERT INTO Users (Username, PasswordHash, Email, Role)
+                VALUES 
+                    ('admin', 'AQAAAAEAACcQAAAAEJ5O8vFjCqYyT9hJ9c0Qj1r2T0vX5K9N3Z7L8M4P6Q8S', 'admin@reward.com', 'Admin'),
+                    ('operator1', 'AQAAAAEAACcQAAAAEJ5O8vFjCqYyT9hJ9c0Qj1r2T0vX5K9N3Z7L8M4P6Q8S', 'op1@reward.com', 'User'),
+                    ('operator2', 'AQAAAAEAACcQAAAAEJ5O8vFjCqYyT9hJ9c0Qj1r2T0vX5K9N3Z7L8M4P6Q8S', 'op2@reward.com', 'User')";
+
+            // 插入API金鑰
+            var insertApiKeys = @"
+                INSERT INTO ApiKeys (KeyName, ApiKey, RateLimitPerMinute)
+                VALUES 
+                    ('POS系統', 'pos-api-key-12345678901234567890', 200),
+                    ('第三方整合', 'third-party-api-key-09876543210987654321', 50),
+                    ('測試金鑰', 'test-api-key-11111111111111111111', 10)";
+
+            await connection.ExecuteAsync(insertMembers);
+            await connection.ExecuteAsync(insertPointCards);
+            await connection.ExecuteAsync(insertUsers);
+            await connection.ExecuteAsync(insertApiKeys);
+
+            // 插入一些測試交易記錄
+            var insertTransactions = @"
+                INSERT INTO PointTransactions (MemberId, TransactionType, Points, Description, OperatorName)
+                VALUES 
+                    (1, 1, 10, '購買便當套餐', 'operator1'),
+                    (1, 2, 50, '兌換免費便當', 'operator1'),
+                    (1, 1, 25, '生日特別加點', 'admin'),
+                    (2, 1, 15, '購買飲料', 'operator2'),
+                    (2, 1, 5, '推薦朋友獎勵', 'admin'),
+                    (3, 1, 20, '購買甜品', 'operator1'),
+                    (4, 1, 100, '大額消費獎勵', 'operator2'),
+                    (5, 1, 15, '首次消費獎勵', 'operator1')";
+
+            await connection.ExecuteAsync(insertTransactions);
+        }
+    }
+}

@@ -1,0 +1,269 @@
+@{
+    ViewData["Title"] = "會員集點系統";
+    Layout = "_Layout";
+}
+
+<style>
+    .welcome-panel {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 15px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .welcome-panel h2 {
+        font-size: 32px;
+        margin-bottom: 15px;
+    }
+
+    .welcome-panel p {
+        font-size: 18px;
+        opacity: 0.9;
+        margin-bottom: 30px;
+    }
+
+    .action-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+    }
+
+    .action-card.pos {
+        border-color: #3498db;
+    }
+
+    .action-card.admin {
+        border-color: #e74c3c;
+    }
+
+    .action-card.api {
+        border-color: #f39c12;
+    }
+
+    .action-card-icon {
+        font-size: 48px;
+        margin-bottom: 20px;
+    }
+
+    .action-card h3 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+        font-size: 24px;
+    }
+
+    .action-card p {
+        color: #7f8c8d;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+
+    .action-btn {
+        display: inline-block;
+        padding: 15px 30px;
+        font-size: 16px;
+        font-weight: bold;
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        min-width: 150px;
+    }
+
+    .btn-pos {
+        background: #3498db;
+        color: white;
+    }
+
+    .btn-pos:hover {
+        background: #2980b9;
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-admin {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .btn-admin:hover {
+        background: #c0392b;
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-api {
+        background: #f39c12;
+        color: white;
+    }
+
+    .btn-api:hover {
+        background: #e67e22;
+        color: white;
+        text-decoration: none;
+    }
+
+    .system-info {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 25px;
+        margin-top: 30px;
+    }
+
+    .system-info h4 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .info-item {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 4px solid #3498db;
+    }
+
+    .info-label {
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #7f8c8d;
+    }
+</style>
+
+<div class="welcome-panel">
+    <h2>🏪 歡迎使用會員集點系統</h2>
+    <p>現代化的會員管理與點數系統，讓您的店家經營更輕鬆</p>
+</div>
+
+<div class="action-cards">
+    <div class="action-card pos">
+        <div class="action-card-icon">🛒</div>
+        <h3>POS 操作介面</h3>
+        <p>快速會員查詢、點數加減、交易記錄等日常操作功能。適合店家收銀人員使用。</p>
+        <a href="/Home/POS" class="action-btn btn-pos">進入 POS 系統</a>
+    </div>
+
+    <div class="action-card admin">
+        <div class="action-card-icon">⚙️</div>
+        <h3>管理後台</h3>
+        <p>會員管理、統計報表、系統設定等管理功能。適合店家管理者使用。</p>
+        <a href="/Home/Admin" class="action-btn btn-admin">進入管理後台</a>
+    </div>
+
+    <div class="action-card api">
+        <div class="action-card-icon">📚</div>
+        <h3>API 文件</h3>
+        <p>完整的 API 接口文件，支援第三方系統整合與自動化操作。</p>
+        <a href="/swagger" class="action-btn btn-api">查看 API 文件</a>
+    </div>
+</div>
+
+<div class="system-info">
+    <h4>🔧 系統資訊</h4>
+    <div class="info-grid">
+        <div class="info-item">
+            <div class="info-label">系統版本</div>
+            <div class="info-value">v1.0.0</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">資料庫狀態</div>
+            <div class="info-value" id="dbStatus">檢查中...</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">API 狀態</div>
+            <div class="info-value" id="apiStatus">檢查中...</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">上線時間</div>
+            <div class="info-value" id="uptime">計算中...</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    $(document).ready(function() {
+        checkSystemStatus();
+        updateUptime();
+        setInterval(updateUptime, 1000);
+    });
+
+    function checkSystemStatus() {
+        // 檢查資料庫狀態
+        $.get('/Home/SearchMember', { identifier: 'A0001' })
+            .done(function(response) {
+                if (response.success) {
+                    $('#dbStatus').text('正常運行').css('color', 'green');
+                } else {
+                    $('#dbStatus').text('連線異常').css('color', 'red');
+                }
+            })
+            .fail(function() {
+                $('#dbStatus').text('連線失敗').css('color', 'red');
+            });
+
+        // 檢查 API 狀態
+        $.ajax({
+            url: '/api/v1/members/search/A0001',
+            method: 'GET',
+            headers: {
+                'X-API-Key': 'pos-api-key-12345678901234567890'
+            },
+            success: function(response) {
+                if (response.success) {
+                    $('#apiStatus').text('正常運行').css('color', 'green');
+                } else {
+                    $('#apiStatus').text('回應異常').css('color', 'orange');
+                }
+            },
+            error: function() {
+                $('#apiStatus').text('無法連線').css('color', 'red');
+            }
+        });
+    }
+
+    var startTime = new Date();
+    function updateUptime() {
+        var now = new Date();
+        var uptime = now - startTime;
+        var seconds = Math.floor(uptime / 1000);
+        var minutes = Math.floor(seconds / 60);
+        var hours = Math.floor(minutes / 60);
+        
+        seconds = seconds % 60;
+        minutes = minutes % 60;
+        
+        var uptimeStr = '';
+        if (hours > 0) uptimeStr += hours + '時 ';
+        if (minutes > 0) uptimeStr += minutes + '分 ';
+        uptimeStr += seconds + '秒';
+        
+        $('#uptime').text(uptimeStr);
+    }
+</script>
+}
