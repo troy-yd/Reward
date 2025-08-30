@@ -275,24 +275,192 @@
         }
 
         /* 累積點數操作區 */
-        .points-operations {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 20px;
+        .points-section {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .points-section h5 {
+            margin-bottom: 15px;
+            color: #374151;
+            font-weight: bold;
+        }
+
+        .deduct-section {
+            border-color: #fecaca;
+            background: #fef2f2;
+        }
+
+        /* 模式選擇器 */
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 5px;
+        }
+
+        .mode-btn {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid #e5e7eb;
+            border-radius: 25px;
+            background: #f9fafb;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 140px;
+        }
+
+        .mode-btn:hover {
+            border-color: #d1d5db;
+            background: #f3f4f6;
+        }
+
+        .mode-btn.active {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .mode-btn.active.deduct-mode {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+        /* 操作區域動態樣式 */
+        #quickPointsSection.deduct-mode {
+            border-color: #fecaca;
+            background: #fef2f2;
+        }
+
+        #quickPointsSection.deduct-mode .btn {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+        #quickPointsSection.deduct-mode .btn:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        #customPointsSection.deduct-mode {
+            border-color: #fecaca;
+            background: #fef2f2;
+        }
+
+        #customPointsSection.deduct-mode #confirmBtn {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+        #customPointsSection.deduct-mode #confirmBtn:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        /* 備註選擇區域 */
+        .reason-selection-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .current-reason-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .reason-label {
+            font-weight: 600;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .current-reason-text {
+            flex: 1;
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .current-reason-text.has-reason {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 12px;
         }
 
         .quick-buttons {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 10px;
-            margin-bottom: 20px;
         }
 
-        .points-input {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            border: 2px solid #dee2e6;
+        .custom-points-area,
+        .deduct-points-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .reason-templates-area {
+            padding-top: 10px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .templates-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .reason-templates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .reason-template-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .reason-template-btn:hover {
+            background: var(--blue);
+            color: white;
+            border-color: var(--blue);
+        }
+
+        .reason-template-btn.selected {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
         }
 
         /* 精美的集點卡操作區 */
@@ -369,20 +537,25 @@
             position: absolute;
             left: 12px;
             top: 12px;
-            background: rgba(0,0,0,.55);
+            background: rgba(0,0,0,.7);
+            color: rgba(255,255,255,.9);
             padding: 4px 8px;
-            border-radius: 999px;
+            border-radius: 12px;
             font-size: 10px;
-            letter-spacing: 1px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
         }
 
         .card-title {
             position: absolute;
             left: 12px;
             bottom: 35px;
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 900;
-            text-shadow: 0 2px 8px rgba(0,0,0,.3);
+            text-shadow: 0 2px 8px rgba(0,0,0,.5);
+            color: white;
+            line-height: 1.2;
         }
 
         .card-progress-text {
@@ -454,20 +627,25 @@
             position: absolute;
             left: 16px;
             top: 16px;
-            background: rgba(0,0,0,.55);
-            padding: 6px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            letter-spacing: 1px;
+            background: rgba(0,0,0,.7);
+            color: rgba(255,255,255,.9);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
         }
 
         .big-card-title {
             position: absolute;
             left: 16px;
             bottom: 56px;
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 900;
-            text-shadow: 0 2px 8px rgba(0,0,0,.3);
+            text-shadow: 0 2px 8px rgba(0,0,0,.5);
+            color: white;
+            line-height: 1.2;
         }
 
         .big-card-subtitle {
@@ -696,16 +874,21 @@
         }
 
         @@media (max-width: 768px) {
-            .points-operations {
-                grid-template-columns: 1fr;
-            }
-            
             .card-operations {
                 grid-template-columns: 1fr;
             }
             
             .quick-buttons {
                 grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .input-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .input-row .input-group {
+                width: 100%;
             }
             
             .member-summary {
@@ -799,38 +982,61 @@
                     <!-- 累積點數 Tab -->
                     <div id="pointsTab" class="tab-panel active">
                         <h4>🎯 累積點數操作</h4>
-                        <div class="points-operations">
-                            <div>
-                                <div class="quick-buttons">
-                                    <button class="btn btn-success btn-large" onclick="quickPoints(1)">+1 點</button>
-                                    <button class="btn btn-success btn-large" onclick="quickPoints(5)">+5 點</button>
-                                    <button class="btn btn-success btn-large" onclick="quickPoints(10)">+10 點</button>
-                                    <button class="btn btn-success btn-large" onclick="quickPoints(20)">+20 點</button>
-                                    <button class="btn btn-warning btn-large" onclick="showCustomPoints()">自訂點數</button>
-                                    <button class="btn btn-danger btn-large" onclick="showDeductPoints()">扣點操作</button>
+                        
+                        <!-- 操作模式切換 -->
+                        <div class="points-section">
+                            <div class="mode-selector">
+                                <button id="addModeBtn" class="mode-btn active" onclick="switchPointsMode('add')">➕ 加點模式</button>
+                                <button id="deductModeBtn" class="mode-btn" onclick="switchPointsMode('deduct')">➖ 扣點模式</button>
+                            </div>
+                        </div>
+
+                        <!-- 備註選擇區 -->
+                        <div class="points-section">
+                            <h5 id="reasonSectionTitle">💡 選擇備註（可選）</h5>
+                            <div class="reason-selection-area">
+                                <div class="current-reason-display">
+                                    <span class="reason-label">當前備註：</span>
+                                    <span id="currentReasonDisplay" class="current-reason-text">使用預設備註</span>
+                                    <button class="btn btn-small btn-secondary" onclick="clearReason()" id="clearReasonBtn" style="display: none;">清除</button>
                                 </div>
-                                
-                                <div id="customPointsSection" style="display: none;">
-                                    <div class="points-input">
-                                        <div class="input-group">
-                                            <label for="customAmount">自訂點數</label>
-                                            <input type="number" id="customAmount" min="1" placeholder="輸入點數">
-                                        </div>
-                                        <div class="input-group">
-                                            <label for="pointsNote">備註說明</label>
-                                            <input type="text" id="pointsNote" placeholder="例: 購買便當、生日加倍等">
-                                        </div>
-                                        <button class="btn btn-success" onclick="confirmCustomPoints()">✅ 確認加點</button>
-                                        <button class="btn btn-secondary" onclick="cancelCustomPoints()">❌ 取消</button>
+                                <div class="reason-templates-area">
+                                    <div id="reasonTemplates" class="reason-templates">
+                                        <!-- 動態載入備註模板 -->
                                     </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <div>
-                                <h5>💡 快速提示</h5>
-                                <p>• 點擊快速按鈕立即加點</p>
-                                <p>• 自訂點數可輸入任意數量</p>
-                                <p>• 扣點需輸入密碼確認</p>
+                        <!-- 快速操作區 -->
+                        <div class="points-section" id="quickPointsSection">
+                            <h5 id="quickSectionTitle">⚡ 快速加點</h5>
+                            <div class="quick-buttons">
+                                <button class="btn btn-success btn-large" onclick="quickPointsOperation(1)">1 點</button>
+                                <button class="btn btn-success btn-large" onclick="quickPointsOperation(5)">5 點</button>
+                                <button class="btn btn-success btn-large" onclick="quickPointsOperation(10)">10 點</button>
+                                <button class="btn btn-success btn-large" onclick="quickPointsOperation(20)">20 點</button>
+                            </div>
+                        </div>
+
+                        <!-- 自訂操作區 -->
+                        <div class="points-section" id="customPointsSection">
+                            <h5 id="customSectionTitle">✏️ 自訂加點</h5>
+                            <div class="custom-points-area">
+                                <div class="input-row">
+                                    <div class="input-group">
+                                        <label for="pointsAmount">點數</label>
+                                        <input type="number" id="pointsAmount" min="1" placeholder="輸入點數" style="width: 120px;">
+                                    </div>
+                                    <div class="input-group" style="flex: 1;">
+                                        <label for="customReason">自訂備註</label>
+                                        <input type="text" id="customReason" placeholder="手動輸入特殊備註（可選）">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>&nbsp;</label>
+                                        <button id="confirmBtn" class="btn btn-success" onclick="confirmPointsOperation()">✅ 確認加點</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -888,48 +1094,7 @@
     <!-- Modal Backdrop -->
     <div id="modalBackdrop" class="modal-backdrop"></div>
 
-    <!-- 調整點數 Modal -->
-    <div id="pointsModal" class="modal" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-header">調整點數</div>
-            <div class="form-row">
-                <label for="pointsMode">操作類型</label>
-                <select id="pointsMode">
-                    <option value="add">加點</option>
-                    <option value="deduct">扣點</option>
-                </select>
-            </div>
-            <div class="form-row">
-                <label for="pointsAmount">點數</label>
-                <input id="pointsAmount" type="number" min="1" placeholder="輸入點數" />
-                <div class="inline-buttons">
-                    <button class="btn-inline" onclick="presetPoints(1)">+1</button>
-                    <button class="btn-inline" onclick="presetPoints(5)">+5</button>
-                    <button class="btn-inline" onclick="presetPoints(10)">+10</button>
-                    <button class="btn-inline" onclick="presetPoints(20)">+20</button>
-                </div>
-            </div>
-            <div class="form-row">
-                <label for="pointsNote">備註</label>
-                <input id="pointsNote" type="text" placeholder="例如：購買便當套餐" />
-                <div class="helper">選擇常用備註或手動輸入</div>
-                <div class="reason-templates-container">
-                    <div id="reasonTemplates" class="reason-templates">
-                        <!-- 動態載入備註模板按鈕 -->
-                    </div>
-                </div>
-            </div>
-            <div id="adminPasswordGroup" class="form-row" style="display:none;">
-                <label for="adminPassword">管理密碼（扣點時必填）</label>
-                <input id="adminPassword" type="password" placeholder="請輸入管理密碼" />
-                <div class="helper">預設為 admin，可調整為更安全方案</div>
-            </div>
-            <div class="modal-actions">
-                <button class="btn btn-secondary" onclick="closePointsModal()">取消</button>
-                <button class="btn btn-success" onclick="submitPointsModal()">確認</button>
-            </div>
-        </div>
-    </div>
+    <!-- 點數操作彈窗已移除，改為主畫面直接操作 -->
 
     <!-- 蓋章 Modal -->
     <div id="stampModal" class="modal" aria-hidden="true">
@@ -994,6 +1159,8 @@
         let currentMember = null;
         let activeTab = 'points';
         let selectedCard = null;
+        let pointsMode = 'add'; // 'add' or 'deduct'
+        let currentSelectedReason = null; // 當前選中的備註
 
         function searchMember() {
             const searchValue = $('#searchInput').val().trim();
@@ -1028,6 +1195,9 @@
             $('#memberCode').text(member.MemberCode);
             $('#memberPoints').text(member.CurrentPoints);
             $('#memberInfo').addClass('show');
+            
+            // 載入當前模式的備註模板
+            loadReasonTemplates();
         }
 
         function hideMemberInfo() {
@@ -1049,126 +1219,219 @@
 
         // ==================== 累積點數功能 ====================
 
-        function quickPoints(amount) {
+        // 切換點數操作模式
+        function switchPointsMode(mode) {
+            pointsMode = mode;
+            
+            // 更新模式按鈕狀態
+            $('.mode-btn').removeClass('active deduct-mode');
+            if (mode === 'add') {
+                $('#addModeBtn').addClass('active');
+                $('#quickPointsSection, #customPointsSection').removeClass('deduct-mode');
+                $('#quickSectionTitle').text('⚡ 快速加點');
+                $('#customSectionTitle').text('✏️ 自訂加點');
+                $('#reasonSectionTitle').text('💡 選擇加點備註（可選）');
+                $('#confirmBtn').text('✅ 確認加點').removeClass('btn-danger').addClass('btn-success');
+            } else {
+                $('#deductModeBtn').addClass('active deduct-mode');
+                $('#quickPointsSection, #customPointsSection').addClass('deduct-mode');
+                $('#quickSectionTitle').text('⚡ 快速扣點');
+                $('#customSectionTitle').text('✏️ 自訂扣點');
+                $('#reasonSectionTitle').text('💡 選擇扣點備註（可選）');
+                $('#confirmBtn').text('🔻 確認扣點').removeClass('btn-success').addClass('btn-danger');
+            }
+            
+            // 載入對應模式的備註模板
+            loadReasonTemplates();
+            
+            // 清除當前選中的備註
+            clearReason();
+            
+            // 清空表單
+            $('#pointsAmount').val('');
+            $('#customReason').val('');
+        }
+
+        // 快速點數操作（統一函數）
+        function quickPointsOperation(amount) {
             if (!currentMember) {
                 showAlert('請先查詢會員', 'danger');
                 return;
             }
 
+            // 扣點時檢查餘額
+            if (pointsMode === 'deduct' && amount > currentMember.CurrentPoints) {
+                showAlert('扣點數量不能超過現有點數', 'danger');
+                return;
+            }
+
+            // 決定使用的備註
+            const description = currentSelectedReason || `快速${pointsMode === 'add' ? '加' : '扣'}點 ${amount} 點`;
+
             const operationData = {
                 MemberIdentifier: currentMember.MemberCode,
                 Points: amount,
-                Description: `快速加點 ${amount} 點`,
+                Description: description,
                 OperatorName: 'POS操作員'
             };
 
+            const url = pointsMode === 'add' ? '/Home/AddPoints' : '/Home/DeductPoints';
+            const successMsg = pointsMode === 'add' ? `成功加點 ${amount} 點！` : `成功扣點 ${amount} 點！`;
+
             $.ajax({
-                url: '/Home/AddPoints',
+                url: url,
                 type: 'POST',
                 data: operationData,
                 success: function(response) {
                     if (response.success) {
                         currentMember = response.data;
                         $('#memberPoints').text(response.data.CurrentPoints);
-                        showAlert(`成功加點 ${amount} 點！`, 'success');
+                        showAlert(successMsg, 'success');
                         loadMemberHistory();
                     } else {
-                        showAlert(response.message || '加點失敗', 'danger');
+                        showAlert(response.message || '操作失敗', 'danger');
                     }
                 },
                 error: function() {
-                    showAlert('加點時發生錯誤', 'danger');
+                    showAlert('操作時發生錯誤', 'danger');
                 }
             });
         }
 
-        function showCustomPoints() {
-            $('#customPointsSection').show();
-            $('#customAmount').focus();
-        }
+        // 確認自訂點數操作（統一函數）
+        function confirmPointsOperation() {
+            if (!currentMember) {
+                showAlert('請先查詢會員', 'danger');
+                return;
+            }
 
-        function cancelCustomPoints() {
-            $('#customPointsSection').hide();
-            $('#customAmount').val('');
-            $('#pointsNote').val('');
-        }
-
-        function confirmCustomPoints() {
-            const amount = parseInt($('#customAmount').val());
-            const note = $('#pointsNote').val() || '自訂加點';
+            const amount = parseInt($('#pointsAmount').val());
+            const customReason = $('#customReason').val().trim();
+            
+            // 決定使用的備註：自訂備註 > 當前選中備註 > 預設備註
+            let description;
+            if (customReason) {
+                description = customReason;
+            } else if (currentSelectedReason) {
+                description = currentSelectedReason;
+            } else {
+                description = `自訂${pointsMode === 'add' ? '加' : '扣'}點`;
+            }
 
             if (!amount || amount <= 0) {
                 showAlert('請輸入有效的點數數量', 'danger');
                 return;
             }
 
+            // 扣點時檢查餘額
+            if (pointsMode === 'deduct' && amount > currentMember.CurrentPoints) {
+                showAlert('扣點數量不能超過現有點數', 'danger');
+                return;
+            }
+
             const operationData = {
                 MemberIdentifier: currentMember.MemberCode,
                 Points: amount,
-                Description: note,
+                Description: description,
                 OperatorName: 'POS操作員'
             };
 
+            const url = pointsMode === 'add' ? '/Home/AddPoints' : '/Home/DeductPoints';
+            const successMsg = pointsMode === 'add' ? `成功加點 ${amount} 點！` : `成功扣點 ${amount} 點！`;
+
             $.ajax({
-                url: '/Home/AddPoints',
+                url: url,
                 type: 'POST',
                 data: operationData,
                 success: function(response) {
                     if (response.success) {
                         currentMember = response.data;
                         $('#memberPoints').text(response.data.CurrentPoints);
-                        showAlert(`成功加點 ${amount} 點！`, 'success');
+                        showAlert(successMsg, 'success');
                         loadMemberHistory();
-                        cancelCustomPoints();
+                        
+                        // 清空表單
+                        $('#pointsAmount').val('');
+                        $('#customReason').val('');
                     } else {
-                        showAlert(response.message || '加點失敗', 'danger');
+                        showAlert(response.message || '操作失敗', 'danger');
                     }
                 },
                 error: function() {
-                    showAlert('加點時發生錯誤', 'danger');
+                    showAlert('操作時發生錯誤', 'danger');
                 }
             });
         }
 
-        function showDeductPoints() {
-            const password = prompt('扣點操作需要密碼驗證:', '');
-            if (password === 'admin') {
-                const amount = parseInt(prompt('請輸入要扣除的點數:', ''));
-                if (amount && amount > 0) {
-                    if (amount > currentMember.CurrentPoints) {
-                        showAlert('扣點數量不能超過現有點數', 'danger');
-                        return;
-                    }
-                    
-                    const operationData = {
-                        MemberIdentifier: currentMember.MemberCode,
-                        Points: amount,
-                        Description: '管理員扣點',
-                        OperatorName: 'POS管理員'
-                    };
+        // ==================== 備註模板功能 ====================
 
-                    $.ajax({
-                        url: '/Home/DeductPoints',
-                        type: 'POST',
-                        data: operationData,
-                        success: function(response) {
-                            if (response.success) {
-                                currentMember = response.data;
-                                $('#memberPoints').text(response.data.CurrentPoints);
-                                showAlert(`成功扣點 ${amount} 點！`, 'success');
-                                loadMemberHistory();
-                            } else {
-                                showAlert(response.message || '扣點失敗', 'danger');
-                            }
-                        },
-                        error: function() {
-                            showAlert('扣點時發生錯誤', 'danger');
-                        }
-                    });
-                }
-            } else {
-                showAlert('密碼錯誤', 'danger');
+        // 載入當前模式的備註模板
+        function loadReasonTemplates() {
+            const operationType = pointsMode === 'add' ? 1 : 2; // 1 = 加點, 2 = 扣點
+            
+            $.get('/Home/GetPointReasonTemplates', { operationType: operationType })
+                .done(function(response) {
+                    if (response.success && response.data) {
+                        displayReasonTemplates(response.data);
+                    } else {
+                        const modeText = pointsMode === 'add' ? '加點' : '扣點';
+                        $('#reasonTemplates').html(`<div style="color: #6b7280; font-size: 12px;">暫無${modeText}備註模板</div>`);
+                    }
+                })
+                .fail(function() {
+                    $('#reasonTemplates').html('<div style="color: #ef4444; font-size: 12px;">載入失敗</div>');
+                });
+        }
+
+        // 顯示備註模板按鈕
+        function displayReasonTemplates(templates) {
+            const container = $('#reasonTemplates');
+            container.empty();
+
+            if (templates.length === 0) {
+                const modeText = pointsMode === 'add' ? '加點' : '扣點';
+                container.html(`<div style="color: #6b7280; font-size: 12px;">暫無${modeText}備註模板</div>`);
+                return;
             }
+
+            templates.forEach(template => {
+                const button = $(`<button class="reason-template-btn" data-reason="${template.ReasonText}">${template.ReasonText}</button>`);
+                button.click(() => selectReasonTemplate(template.ReasonText, button));
+                container.append(button);
+            });
+        }
+
+        // 選擇備註模板
+        function selectReasonTemplate(reasonText, buttonElement) {
+            currentSelectedReason = reasonText;
+            
+            // 更新當前備註顯示
+            updateCurrentReasonDisplay();
+            
+            // 更新按鈕選中狀態
+            $('.reason-template-btn').removeClass('selected');
+            buttonElement.addClass('selected');
+        }
+
+        // 更新當前備註顯示
+        function updateCurrentReasonDisplay() {
+            const displayElement = $('#currentReasonDisplay');
+            const clearBtn = $('#clearReasonBtn');
+            
+            if (currentSelectedReason) {
+                displayElement.text(currentSelectedReason).addClass('has-reason');
+                clearBtn.show();
+            } else {
+                displayElement.text('使用預設備註').removeClass('has-reason');
+                clearBtn.hide();
+            }
+        }
+
+        // 清除選中的備註
+        function clearReason() {
+            currentSelectedReason = null;
+            updateCurrentReasonDisplay();
+            $('.reason-template-btn').removeClass('selected');
         }
 
         // ==================== 集點卡功能 ====================
@@ -1601,106 +1864,9 @@
         }
     </script>
     <script>
-        // 覆寫原有函式為彈窗版本，並新增彈窗控制
-        let pointsModalMode = 'add';
-
-        function quickPoints(amount) {
-            if (!currentMember) { showAlert('請先查詢會員', 'danger'); return; }
-            openPointsModal('add', amount);
-        }
-        function showDeductPoints() { if (!currentMember) { showAlert('請先查詢會員', 'danger'); return; } openPointsModal('deduct'); }
+        // 蓋章彈窗（保留集點卡蓋章功能）
         function stampMultiple() { openStampModal(); }
-        function addNewCard() { openAddCardModal(); }
 
-        // 點數彈窗
-        function openPointsModal(mode = 'add', presetAmount = null) {
-            pointsModalMode = mode;
-            $('#pointsMode').val(mode);
-            $('#adminPasswordGroup').toggle(mode === 'deduct');
-            if (presetAmount) { $('#pointsAmount').val(presetAmount); }
-            
-            // 載入備註模板
-            loadReasonTemplates(mode === 'add' ? 1 : 2);
-            
-            $('#modalBackdrop').addClass('show');
-            $('#pointsModal').addClass('show');
-        }
-        function closePointsModal() {
-            $('#pointsModal').removeClass('show');
-            $('#modalBackdrop').removeClass('show');
-            $('#pointsAmount').val('');
-            $('#pointsNote').val('');
-            $('#adminPassword').val('');
-            // 清除備註模板選擇狀態
-            $('.reason-template-btn').removeClass('selected');
-        }
-
-        // 載入備註模板
-        function loadReasonTemplates(operationType) {
-            $.get('/Home/GetPointReasonTemplates', { operationType: operationType })
-                .done(function(response) {
-                    if (response.success && response.data) {
-                        displayReasonTemplates(response.data);
-                    } else {
-                        console.log('載入備註模板失敗:', response.message);
-                        $('#reasonTemplates').html('<div class="helper">無可用的備註模板</div>');
-                    }
-                })
-                .fail(function(xhr, status, error) {
-                    console.log('載入備註模板 API 失敗:', status, error);
-                    $('#reasonTemplates').html('<div class="helper">載入失敗</div>');
-                });
-        }
-
-        // 顯示備註模板按鈕
-        function displayReasonTemplates(templates) {
-            const container = $('#reasonTemplates');
-            container.empty();
-
-            templates.forEach(template => {
-                const button = $(`<button class="reason-template-btn" data-reason="${template.ReasonText}">${template.ReasonText}</button>`);
-                button.click(() => selectReasonTemplate(template.ReasonText, button));
-                container.append(button);
-            });
-
-            // 如果沒有模板，顯示提示
-            if (templates.length === 0) {
-                container.html('<div class="helper">此操作類型暫無預設備註</div>');
-            }
-        }
-
-        // 選擇備註模板
-        function selectReasonTemplate(reasonText, buttonElement) {
-            $('#pointsNote').val(reasonText);
-            
-            // 更新按鈕選中狀態
-            $('.reason-template-btn').removeClass('selected');
-            buttonElement.addClass('selected');
-        }
-        function presetPoints(n) {
-            const cur = parseInt($('#pointsAmount').val() || '0');
-            $('#pointsAmount').val(cur + n);
-        }
-        function submitPointsModal() {
-            if (!currentMember) { showAlert('請先查詢會員', 'danger'); return; }
-            const mode = $('#pointsMode').val();
-            const amount = parseInt($('#pointsAmount').val());
-            const note = $('#pointsNote').val() || (mode === 'add' ? '快速加點' : '管理扣點');
-            if (!amount || amount <= 0) { showAlert('請輸入有效點數', 'danger'); return; }
-            if (mode === 'deduct') {
-                const pwd = $('#adminPassword').val();
-                if (pwd !== 'admin') { showAlert('管理密碼錯誤', 'danger'); return; }
-                if (amount > currentMember.CurrentPoints) { showAlert('扣點不可超過目前點數', 'danger'); return; }
-            }
-            const opData = { MemberIdentifier: currentMember.MemberCode, Points: amount, Description: note, OperatorName: 'POS操作員' };
-            const url = mode === 'add' ? '/Home/AddPoints' : '/Home/DeductPoints';
-            $.ajax({ url, type:'POST', data:opData,
-                success: function(r){ if (r.success){ currentMember = r.data; $('#memberPoints').text(r.data.CurrentPoints); showAlert((mode==='add'?'加點成功 ':'扣點成功 ')+amount+' 點', 'success'); loadMemberHistory(); closePointsModal(); } else { showAlert(r.message || '操作失敗', 'danger'); } },
-                error: function(){ showAlert('操作發生錯誤', 'danger'); }
-            });
-        }
-
-        // 蓋章彈窗
         function openStampModal() {
             if (!selectedCard) { showAlert('請先選擇一張集點卡', 'danger'); return; }
             const remain = selectedCard.Total - selectedCard.Progress;
@@ -1724,6 +1890,8 @@
         }
 
         // 新增集點卡彈窗
+        function addNewCard() { openAddCardModal(); }
+
         function openAddCardModal(){ if (!currentMember) { showAlert('請先查詢會員', 'danger'); return; } $('#cardNameInput').val(''); $('#cardStampsPreset').val('10'); $('#cardStampsInput').hide().val(''); $('#cardExpireInput').val(''); $('#cardThemeInput').val('theme-1'); $('#modalBackdrop').addClass('show'); $('#addCardModal').addClass('show'); }
         function closeAddCardModal(){ $('#addCardModal').removeClass('show'); $('#modalBackdrop').removeClass('show'); }
         function toggleCustomStamps(){ const v = $('#cardStampsPreset').val(); if (v==='custom'){ $('#cardStampsInput').show().focus(); } else { $('#cardStampsInput').hide().val(''); } }
