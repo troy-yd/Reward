@@ -115,16 +115,24 @@ namespace Reward.Services.Implementations
 
         public async Task<bool> StampCardAsync(StampCardRequest request)
         {
-            // 驗證蓋章數量
-            if (request.StampCount <= 0 || request.StampCount > 5)
+            try
             {
-                return false; // 限制單次蓋章數量
-            }
+                // 驗證蓋章數量
+                if (request.StampCount <= 0 || request.StampCount > 5)
+                {
+                    return false; // 限制單次蓋章數量
+                }
 
-            return await _loyaltyCardRepository.StampCardAsync(
-                request.MemberCardProgressId, 
-                request.StampCount, 
-                request.OperatorName);
+                return await _loyaltyCardRepository.StampCardAsync(
+                    request.MemberCardProgressId, 
+                    request.StampCount, 
+                    request.OperatorName);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"StampCardAsync Service 錯誤: {ex.Message}");
+                return false; // Service 層捕獲異常並返回失敗
+            }
         }
 
         public async Task<bool> ChangeCardThemeAsync(ChangeThemeRequest request)

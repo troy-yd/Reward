@@ -735,6 +735,13 @@
         .btn-inline { padding:8px 12px; font-size:14px; border-radius:6px; border:1px solid #e5e7eb; background:#f8f9fa; cursor:pointer; }
         .btn-inline:hover { background:#eef2f7; }
         .inline-buttons { display:flex; gap:8px; margin-top:6px; }
+        
+        /* 備註模板樣式 */
+        .reason-templates-container { margin-top:10px; }
+        .reason-templates { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+        .reason-template-btn { padding:6px 12px; font-size:12px; background:#f8f9fa; border:1px solid #dee2e6; border-radius:16px; cursor:pointer; transition:all 0.2s ease; white-space:nowrap; }
+        .reason-template-btn:hover { background:var(--blue); color:white; border-color:var(--blue); }
+        .reason-template-btn.selected { background:var(--success); color:white; border-color:var(--success); }
     </style>
 </head>
 <body>
@@ -835,7 +842,8 @@
                             <!-- 集點卡列表 -->
                             <div class="card-list">
                                 <h5>📋 選擇集點卡</h5>
-                                <button class="btn btn-info btn-small" onclick="addNewCard()" style="width: 100%; margin-bottom: 15px;">➕ 新增集點卡</button>
+                                <button class="btn btn-info btn-small" onclick="addNewCard()" style="width: 100%; margin-bottom: 10px;">➕ 新增集點卡</button>
+                                <button class="btn btn-warning btn-small" onclick="testCardAPI()" style="width: 100%; margin-bottom: 15px;">🔍 測試 API</button>
                                 <div id="cardsList">
                                     <!-- 動態載入集點卡列表 -->
                                 </div>
@@ -904,6 +912,12 @@
             <div class="form-row">
                 <label for="pointsNote">備註</label>
                 <input id="pointsNote" type="text" placeholder="例如：購買便當套餐" />
+                <div class="helper">選擇常用備註或手動輸入</div>
+                <div class="reason-templates-container">
+                    <div id="reasonTemplates" class="reason-templates">
+                        <!-- 動態載入備註模板按鈕 -->
+                    </div>
+                </div>
             </div>
             <div id="adminPasswordGroup" class="form-row" style="display:none;">
                 <label for="adminPassword">管理密碼（扣點時必填）</label>
@@ -1164,13 +1178,39 @@
 
             $.get('/Home/GetMemberCards', { identifier: currentMember.MemberCode })
                 .done(function(response) {
+                    console.log('API 回應:', response); // 增加調試日誌
                     if (response.success && response.data) {
                         $('#memberCards').text(response.data.length);
                         displayCardsList(response.data);
+                        
+                        // 如果沒有集點卡，顯示提示
+                        if (response.data.length === 0) {
+                            $('#selectedCardDetail').html(`
+                                <div style="text-align: center; padding: 40px;">
+                                    <h5>🎫 尚無集點卡</h5>
+                                    <p style="color: #6c757d; margin-top: 10px;">該會員尚未有任何集點卡</p>
+                                    <button class="btn btn-info btn-small" onclick="addNewCard()" style="margin-top: 15px;">➕ 新增集點卡</button>
+                                </div>
+                            `);
+                        }
+                    } else {
+                        console.log('API 回應異常:', response);
+                        $('#selectedCardDetail').html(`
+                            <div style="text-align: center; padding: 40px;">
+                                <h5>❌ 載入失敗</h5>
+                                <p style="color: #6c757d; margin-top: 10px;">${response.message || '無法載入集點卡資料'}</p>
+                            </div>
+                        `);
                     }
                 })
-                .fail(function() {
-                    console.log('載入集點卡失敗');
+                .fail(function(xhr, status, error) {
+                    console.log('載入集點卡失敗:', status, error);
+                    $('#selectedCardDetail').html(`
+                        <div style="text-align: center; padding: 40px;">
+                            <h5>❌ 連線錯誤</h5>
+                            <p style="color: #6c757d; margin-top: 10px;">請檢查網路連線</p>
+                        </div>
+                    `);
                 });
         }
 
@@ -1180,7 +1220,7 @@
 
             cards.forEach(card => {
                 const cardItem = $(`
-                    <div class="loyalty-card" onclick="selectCard(${card.Id})">
+                    <div class="loyalty-card" data-card-id="${card.Id}">
                         <div class="card-hero">
                             <div class="card-hero-bg ${card.Theme}"></div>
                             <div class="card-overlay"></div>
@@ -1192,6 +1232,8 @@
                     </div>
                 `);
                 
+                // 使用 jQuery 事件綁定而不是 onclick 屬性
+                cardItem.click(() => selectCard(card.Id));
                 cardsList.append(cardItem);
             });
         }
@@ -1208,12 +1250,15 @@
                             
                             // 更新選中狀態
                             $('.loyalty-card').removeClass('active');
-                            event.currentTarget.classList.add('active');
+                            $(`.loyalty-card[data-card-id="${cardId}"]`).addClass('active');
                             
                             // 顯示卡片詳情
                             showCardDetail(card);
                         }
                     }
+                })
+                .fail(function() {
+                    console.log('載入集點卡詳情失敗');
                 });
         }
 
@@ -1533,6 +1578,27 @@
                 searchMember();
             }
         });
+
+        // 測試 API 函式
+        function testCardAPI() {
+            if (!currentMember) {
+                showAlert('請先查詢會員', 'danger');
+                return;
+            }
+
+            console.log('測試會員:', currentMember);
+            
+            // 測試 GetMemberCards API
+            $.get('/Home/GetMemberCards', { identifier: currentMember.MemberCode })
+                .done(function(response) {
+                    console.log('GetMemberCards API 回應:', response);
+                    alert(`API 測試結果:\n成功: ${response.success}\n集點卡數量: ${response.data?.length || 0}\n訊息: ${response.message || '無'}`);
+                })
+                .fail(function(xhr, status, error) {
+                    console.log('API 測試失敗:', xhr, status, error);
+                    alert(`API 測試失敗:\n狀態: ${status}\n錯誤: ${error}`);
+                });
+        }
     </script>
     <script>
         // 覆寫原有函式為彈窗版本，並新增彈窗控制
@@ -1552,6 +1618,10 @@
             $('#pointsMode').val(mode);
             $('#adminPasswordGroup').toggle(mode === 'deduct');
             if (presetAmount) { $('#pointsAmount').val(presetAmount); }
+            
+            // 載入備註模板
+            loadReasonTemplates(mode === 'add' ? 1 : 2);
+            
             $('#modalBackdrop').addClass('show');
             $('#pointsModal').addClass('show');
         }
@@ -1561,6 +1631,51 @@
             $('#pointsAmount').val('');
             $('#pointsNote').val('');
             $('#adminPassword').val('');
+            // 清除備註模板選擇狀態
+            $('.reason-template-btn').removeClass('selected');
+        }
+
+        // 載入備註模板
+        function loadReasonTemplates(operationType) {
+            $.get('/Home/GetPointReasonTemplates', { operationType: operationType })
+                .done(function(response) {
+                    if (response.success && response.data) {
+                        displayReasonTemplates(response.data);
+                    } else {
+                        console.log('載入備註模板失敗:', response.message);
+                        $('#reasonTemplates').html('<div class="helper">無可用的備註模板</div>');
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    console.log('載入備註模板 API 失敗:', status, error);
+                    $('#reasonTemplates').html('<div class="helper">載入失敗</div>');
+                });
+        }
+
+        // 顯示備註模板按鈕
+        function displayReasonTemplates(templates) {
+            const container = $('#reasonTemplates');
+            container.empty();
+
+            templates.forEach(template => {
+                const button = $(`<button class="reason-template-btn" data-reason="${template.ReasonText}">${template.ReasonText}</button>`);
+                button.click(() => selectReasonTemplate(template.ReasonText, button));
+                container.append(button);
+            });
+
+            // 如果沒有模板，顯示提示
+            if (templates.length === 0) {
+                container.html('<div class="helper">此操作類型暫無預設備註</div>');
+            }
+        }
+
+        // 選擇備註模板
+        function selectReasonTemplate(reasonText, buttonElement) {
+            $('#pointsNote').val(reasonText);
+            
+            // 更新按鈕選中狀態
+            $('.reason-template-btn').removeClass('selected');
+            buttonElement.addClass('selected');
         }
         function presetPoints(n) {
             const cur = parseInt($('#pointsAmount').val() || '0');

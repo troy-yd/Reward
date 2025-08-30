@@ -20,20 +20,75 @@ namespace Reward.Repositories.Implementations
         public async Task<List<MemberCardProgress>> GetMemberCardsAsync(int memberId)
         {
             using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(); // 明確打開連線
             
-            var sql = @"
-                SELECT mcp.*, pc.CardName, pc.RequiredPoints, pc.RewardDescription, pc.ExpiryDays
-                FROM MemberCardProgress mcp
-                INNER JOIN PointCards pc ON mcp.PointCardId = pc.Id
-                WHERE mcp.MemberId = @MemberId AND mcp.IsCompleted = 0
-                ORDER BY mcp.CreatedAt DESC";
-
-            var results = await connection.QueryAsync<dynamic>(sql, new { MemberId = memberId });
-            
-            var memberCards = new List<MemberCardProgress>();
-            foreach (var result in results)
+            try
             {
-                var memberCard = new MemberCardProgress
+                var sql = @"
+                    SELECT mcp.*, pc.CardName, pc.RequiredPoints, pc.RewardDescription, pc.ExpiryDays
+                    FROM MemberCardProgress mcp
+                    INNER JOIN PointCards pc ON mcp.PointCardId = pc.Id
+                    WHERE mcp.MemberId = @MemberId AND mcp.IsCompleted = 0
+                    ORDER BY mcp.CreatedAt DESC";
+
+                var results = await connection.QueryAsync<dynamic>(sql, new { MemberId = memberId });
+                
+                var memberCards = new List<MemberCardProgress>();
+                foreach (var result in results)
+                {
+                    var memberCard = new MemberCardProgress
+                    {
+                        Id = result.Id,
+                        MemberId = result.MemberId,
+                        PointCardId = result.PointCardId,
+                        CurrentProgress = result.CurrentProgress,
+                        IsCompleted = result.IsCompleted,
+                        CompletedAt = result.CompletedAt,
+                        ExpiryDate = result.ExpiryDate,
+                        StampData = result.StampData,
+                        ThemeSettings = result.ThemeSettings ?? "theme-1",
+                        CardTemplate = result.CardTemplate ?? "standard",
+                        CreatedAt = result.CreatedAt,
+                        UpdatedAt = result.UpdatedAt,
+                        PointCard = new PointCard
+                        {
+                            Id = result.PointCardId,
+                            CardName = result.CardName,
+                            RequiredPoints = result.RequiredPoints,
+                            RewardDescription = result.RewardDescription,
+                            ExpiryDays = result.ExpiryDays
+                        }
+                    };
+                    memberCards.Add(memberCard);
+                }
+
+                return memberCards;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetMemberCardsAsync 錯誤: {ex.Message}");
+                throw;
+            }
+        }
+
+        public async Task<MemberCardProgress?> GetMemberCardAsync(int memberCardProgressId)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(); // 明確打開連線
+            
+            try
+            {
+                var sql = @"
+                    SELECT mcp.*, pc.CardName, pc.RequiredPoints, pc.RewardDescription, pc.ExpiryDays
+                    FROM MemberCardProgress mcp
+                    INNER JOIN PointCards pc ON mcp.PointCardId = pc.Id
+                    WHERE mcp.Id = @Id";
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(sql, new { Id = memberCardProgressId });
+                
+                if (result == null) return null;
+
+                return new MemberCardProgress
                 {
                     Id = result.Id,
                     MemberId = result.MemberId,
@@ -56,89 +111,62 @@ namespace Reward.Repositories.Implementations
                         ExpiryDays = result.ExpiryDays
                     }
                 };
-                memberCards.Add(memberCard);
             }
-
-            return memberCards;
-        }
-
-        public async Task<MemberCardProgress?> GetMemberCardAsync(int memberCardProgressId)
-        {
-            using var connection = new SqlConnection(_connectionString);
-            
-            var sql = @"
-                SELECT mcp.*, pc.CardName, pc.RequiredPoints, pc.RewardDescription, pc.ExpiryDays
-                FROM MemberCardProgress mcp
-                INNER JOIN PointCards pc ON mcp.PointCardId = pc.Id
-                WHERE mcp.Id = @Id";
-
-            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(sql, new { Id = memberCardProgressId });
-            
-            if (result == null) return null;
-
-            return new MemberCardProgress
+            catch (Exception ex)
             {
-                Id = result.Id,
-                MemberId = result.MemberId,
-                PointCardId = result.PointCardId,
-                CurrentProgress = result.CurrentProgress,
-                IsCompleted = result.IsCompleted,
-                CompletedAt = result.CompletedAt,
-                ExpiryDate = result.ExpiryDate,
-                StampData = result.StampData,
-                ThemeSettings = result.ThemeSettings ?? "theme-1",
-                CardTemplate = result.CardTemplate ?? "standard",
-                CreatedAt = result.CreatedAt,
-                UpdatedAt = result.UpdatedAt,
-                PointCard = new PointCard
-                {
-                    Id = result.PointCardId,
-                    CardName = result.CardName,
-                    RequiredPoints = result.RequiredPoints,
-                    RewardDescription = result.RewardDescription,
-                    ExpiryDays = result.ExpiryDays
-                }
-            };
+                Console.WriteLine($"GetMemberCardAsync 錯誤: {ex.Message}");
+                throw;
+            }
         }
 
         public async Task<MemberCardProgress> CreateMemberCardAsync(int memberId, int pointCardId, DateTime? expiryDate, string theme = "theme-1")
         {
             using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(); // 明確打開連線
             
-            // 獲取集點卡設定
-            var pointCard = await connection.QueryFirstAsync<PointCard>(
-                "SELECT * FROM PointCards WHERE Id = @Id", new { Id = pointCardId });
-
-            // 初始化印章資料
-            var stamps = new List<int>();
-            for (int i = 0; i < pointCard.RequiredPoints; i++)
+            try
             {
-                stamps.Add(0);
+                // 獲取集點卡設定
+                var pointCard = await connection.QueryFirstAsync<PointCard>(
+                    "SELECT * FROM PointCards WHERE Id = @Id", new { Id = pointCardId });
+
+                // 初始化印章資料
+                var stamps = new List<int>();
+                for (int i = 0; i < pointCard.RequiredPoints; i++)
+                {
+                    stamps.Add(0);
+                }
+                var stampData = JsonConvert.SerializeObject(stamps);
+
+                var sql = @"
+                    INSERT INTO MemberCardProgress 
+                    (MemberId, PointCardId, CurrentProgress, StampData, ThemeSettings, ExpiryDate)
+                    OUTPUT INSERTED.*
+                    VALUES (@MemberId, @PointCardId, 0, @StampData, @ThemeSettings, @ExpiryDate)";
+
+                var result = await connection.QueryFirstAsync<MemberCardProgress>(sql, new
+                {
+                    MemberId = memberId,
+                    PointCardId = pointCardId,
+                    StampData = stampData,
+                    ThemeSettings = theme,
+                    ExpiryDate = expiryDate
+                });
+
+                result.PointCard = pointCard;
+                return result;
             }
-            var stampData = JsonConvert.SerializeObject(stamps);
-
-            var sql = @"
-                INSERT INTO MemberCardProgress 
-                (MemberId, PointCardId, CurrentProgress, StampData, ThemeSettings, ExpiryDate)
-                OUTPUT INSERTED.*
-                VALUES (@MemberId, @PointCardId, 0, @StampData, @ThemeSettings, @ExpiryDate)";
-
-            var result = await connection.QueryFirstAsync<MemberCardProgress>(sql, new
+            catch (Exception ex)
             {
-                MemberId = memberId,
-                PointCardId = pointCardId,
-                StampData = stampData,
-                ThemeSettings = theme,
-                ExpiryDate = expiryDate
-            });
-
-            result.PointCard = pointCard;
-            return result;
+                Console.WriteLine($"CreateMemberCardAsync 錯誤: {ex.Message}");
+                throw;
+            }
         }
 
         public async Task<bool> StampCardAsync(int memberCardProgressId, int stampCount, string operatorName)
         {
             using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(); // 明確打開連線
             using var transaction = connection.BeginTransaction();
 
             try
@@ -149,14 +177,22 @@ namespace Reward.Repositories.Implementations
                     new { Id = memberCardProgressId },
                     transaction);
 
-                if (memberCard == null) return false;
+                if (memberCard == null) 
+                {
+                    transaction.Rollback();
+                    return false;
+                }
 
                 // 解析印章資料
                 var stamps = JsonConvert.DeserializeObject<List<int>>(memberCard.StampData ?? "[]") ?? new List<int>();
                 
                 // 檢查是否可以蓋章
                 var availableSlots = stamps.Count(s => s == 0);
-                if (availableSlots < stampCount) return false;
+                if (availableSlots < stampCount) 
+                {
+                    transaction.Rollback();
+                    return false;
+                }
 
                 // 蓋章
                 int stampedCount = 0;
@@ -169,8 +205,8 @@ namespace Reward.Repositories.Implementations
 
                         // 記錄印章
                         await connection.ExecuteAsync(
-                            @"INSERT INTO LoyaltyCardStamps (MemberCardProgressId, StampIndex, OperatorName)
-                              VALUES (@MemberCardProgressId, @StampIndex, @OperatorName)",
+                            @"INSERT INTO LoyaltyCardStamps (MemberCardProgressId, StampIndex, OperatorName, StampedAt)
+                              VALUES (@MemberCardProgressId, @StampIndex, @OperatorName, GETDATE())",
                             new
                             {
                                 MemberCardProgressId = memberCardProgressId,
@@ -203,37 +239,49 @@ namespace Reward.Repositories.Implementations
                     },
                     transaction);
 
-                transaction.Commit();
+                await transaction.CommitAsync(); // 使用異步版本
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
-                transaction.Rollback();
-                return false;
+                await transaction.RollbackAsync(); // 使用異步版本
+                // 記錄錯誤供調試用
+                Console.WriteLine($"StampCardAsync 錯誤: {ex.Message}");
+                throw; // 重新拋出異常，讓上層處理
             }
         }
 
         public async Task<bool> UpdateThemeAsync(int memberCardProgressId, string theme)
         {
             using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(); // 明確打開連線
             
-            var sql = @"
-                UPDATE MemberCardProgress 
-                SET ThemeSettings = @Theme, UpdatedAt = GETDATE()
-                WHERE Id = @Id";
-
-            var rowsAffected = await connection.ExecuteAsync(sql, new
+            try
             {
-                Id = memberCardProgressId,
-                Theme = theme
-            });
+                var sql = @"
+                    UPDATE MemberCardProgress 
+                    SET ThemeSettings = @Theme, UpdatedAt = GETDATE()
+                    WHERE Id = @Id";
 
-            return rowsAffected > 0;
+                var rowsAffected = await connection.ExecuteAsync(sql, new
+                {
+                    Id = memberCardProgressId,
+                    Theme = theme
+                });
+
+                return rowsAffected > 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"UpdateThemeAsync 錯誤: {ex.Message}");
+                throw;
+            }
         }
 
         public async Task<bool> CompleteCardAsync(int memberCardProgressId, string operatorName)
         {
             using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(); // 明確打開連線
             using var transaction = connection.BeginTransaction();
 
             try
@@ -246,34 +294,53 @@ namespace Reward.Repositories.Implementations
                     new { Id = memberCardProgressId },
                     transaction);
 
-                transaction.Commit();
+                await transaction.CommitAsync();
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
-                transaction.Rollback();
-                return false;
+                await transaction.RollbackAsync();
+                Console.WriteLine($"CompleteCardAsync 錯誤: {ex.Message}");
+                throw;
             }
         }
 
         public async Task<bool> DeleteMemberCardAsync(int memberCardProgressId)
         {
             using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(); // 明確打開連線
             
-            var sql = "DELETE FROM MemberCardProgress WHERE Id = @Id";
-            var rowsAffected = await connection.ExecuteAsync(sql, new { Id = memberCardProgressId });
+            try
+            {
+                var sql = "DELETE FROM MemberCardProgress WHERE Id = @Id";
+                var rowsAffected = await connection.ExecuteAsync(sql, new { Id = memberCardProgressId });
 
-            return rowsAffected > 0;
+                return rowsAffected > 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"DeleteMemberCardAsync 錯誤: {ex.Message}");
+                throw;
+            }
         }
 
         public async Task<List<PointCard>> GetAvailableCardTypesAsync()
         {
             using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(); // 明確打開連線
             
-            var sql = "SELECT * FROM PointCards WHERE IsActive = 1 ORDER BY CardName";
-            var result = await connection.QueryAsync<PointCard>(sql);
+            try
+            {
+                var sql = "SELECT * FROM PointCards WHERE IsActive = 1 ORDER BY CardName";
+                var result = await connection.QueryAsync<PointCard>(sql);
 
-            return result.ToList();
+                return result.ToList();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetAvailableCardTypesAsync 錯誤: {ex.Message}");
+                throw;
+            }
         }
     }
 }

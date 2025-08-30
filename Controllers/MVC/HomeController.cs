@@ -8,11 +8,13 @@ namespace Reward.Controllers.MVC
     {
         private readonly IMemberService _memberService;
         private readonly ILoyaltyCardService _loyaltyCardService;
+        private readonly IPointReasonTemplateService _pointReasonTemplateService;
 
-        public HomeController(IMemberService memberService, ILoyaltyCardService loyaltyCardService)
+        public HomeController(IMemberService memberService, ILoyaltyCardService loyaltyCardService, IPointReasonTemplateService pointReasonTemplateService)
         {
             _memberService = memberService;
             _loyaltyCardService = loyaltyCardService;
+            _pointReasonTemplateService = pointReasonTemplateService;
         }
 
         public IActionResult Index()
@@ -26,6 +28,11 @@ namespace Reward.Controllers.MVC
         }
 
         public IActionResult Admin()
+        {
+            return View();
+        }
+
+        public IActionResult ReasonTemplateManagement()
         {
             return View();
         }
@@ -459,6 +466,23 @@ namespace Reward.Controllers.MVC
         {
             try
             {
+                // 額外的參數驗證
+                if (request.MemberCardProgressId <= 0)
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = "無效的集點卡ID" 
+                    });
+                }
+
+                if (request.StampCount <= 0)
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = "蓋章數量必須大於0" 
+                    });
+                }
+
                 var success = await _loyaltyCardService.StampCardAsync(request);
                 
                 if (success)
@@ -472,15 +496,17 @@ namespace Reward.Controllers.MVC
                 {
                     return Json(new { 
                         success = false, 
-                        message = "蓋章失敗，請檢查集點卡狀態" 
+                        message = "蓋章失敗，請檢查集點卡狀態或蓋章數量是否超過限制" 
                     });
                 }
             }
             catch (Exception ex)
             {
+                // 記錄詳細錯誤信息
+                Console.WriteLine($"StampCard API 錯誤: {ex}");
                 return Json(new { 
                     success = false, 
-                    message = $"蓋章時發生錯誤: {ex.Message}" 
+                    message = $"蓋章時發生錯誤，請稍後再試或聯繫管理員。詳細錯誤: {ex.Message}" 
                 });
             }
         }
@@ -567,6 +593,255 @@ namespace Reward.Controllers.MVC
                 return Json(new { 
                     success = false, 
                     message = $"查詢集點卡類型時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        // ================== 備註模板相關 API ==================
+
+        [HttpGet]
+        public async Task<IActionResult> GetPointReasonTemplates(int operationType)
+        {
+            try
+            {
+                var templates = await _pointReasonTemplateService.GetTemplatesForOperationAsync(operationType);
+                return Json(new
+                {
+                    success = true,
+                    data = templates,
+                    message = "查詢成功"
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetPointReasonTemplates API 錯誤: {ex}");
+                return Json(new
+                {
+                    success = false,
+                    message = $"查詢備註模板時發生錯誤: {ex.Message}"
+                });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllPointReasonTemplates()
+        {
+            try
+            {
+                var templates = await _pointReasonTemplateService.GetAllTemplatesAsync();
+                return Json(new
+                {
+                    success = true,
+                    data = templates,
+                    message = "查詢成功"
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetAllPointReasonTemplates API 錯誤: {ex}");
+                return Json(new
+                {
+                    success = false,
+                    message = $"查詢所有備註模板時發生錯誤: {ex.Message}"
+                });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetPointReasonTemplate(int id)
+        {
+            try
+            {
+                var template = await _pointReasonTemplateService.GetTemplateByIdAsync(id);
+                if (template != null)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        data = template,
+                        message = "查詢成功"
+                    });
+                }
+                else
+                {
+                    return Json(new { success = false, message = "找不到指定的備註模板" });
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetPointReasonTemplate API 錯誤: {ex}");
+                return Json(new
+                {
+                    success = false,
+                    message = $"查詢備註模板時發生錯誤: {ex.Message}"
+                });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> SearchPointReasonTemplates(int pageIndex = 1, int pageSize = 20, int? operationType = null, bool? isActive = null)
+        {
+            try
+            {
+                var searchDto = new PointReasonTemplateSearchDto
+                {
+                    PageIndex = pageIndex,
+                    PageSize = pageSize,
+                    OperationType = operationType,
+                    IsActive = isActive
+                };
+
+                var (items, totalCount) = await _pointReasonTemplateService.SearchTemplatesAsync(searchDto);
+                
+                return Json(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        items = items,
+                        totalCount = totalCount,
+                        pageIndex = pageIndex,
+                        pageSize = pageSize
+                    },
+                    message = "查詢成功"
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"SearchPointReasonTemplates API 錯誤: {ex}");
+                return Json(new
+                {
+                    success = false,
+                    message = $"搜尋備註模板時發生錯誤: {ex.Message}"
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> CreatePointReasonTemplate(CreatePointReasonTemplateDto createDto)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(createDto.ReasonText))
+                {
+                    return Json(new { success = false, message = "備註內容不能為空" });
+                }
+
+                var template = await _pointReasonTemplateService.CreateTemplateAsync(createDto);
+                return Json(new
+                {
+                    success = true,
+                    data = template,
+                    message = "建立成功"
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"CreatePointReasonTemplate API 錯誤: {ex}");
+                return Json(new
+                {
+                    success = false,
+                    message = $"建立備註模板時發生錯誤: {ex.Message}"
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> UpdatePointReasonTemplate(int id, UpdatePointReasonTemplateDto updateDto)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(updateDto.ReasonText))
+                {
+                    return Json(new { success = false, message = "備註內容不能為空" });
+                }
+
+                var template = await _pointReasonTemplateService.UpdateTemplateAsync(id, updateDto);
+                if (template != null)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        data = template,
+                        message = "更新成功"
+                    });
+                }
+                else
+                {
+                    return Json(new { success = false, message = "找不到指定的備註模板" });
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"UpdatePointReasonTemplate API 錯誤: {ex}");
+                return Json(new
+                {
+                    success = false,
+                    message = $"更新備註模板時發生錯誤: {ex.Message}"
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> DeletePointReasonTemplate(int id)
+        {
+            try
+            {
+                var success = await _pointReasonTemplateService.DeleteTemplateAsync(id);
+                if (success)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        message = "刪除成功"
+                    });
+                }
+                else
+                {
+                    return Json(new { success = false, message = "找不到指定的備註模板或刪除失敗" });
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"DeletePointReasonTemplate API 錯誤: {ex}");
+                return Json(new
+                {
+                    success = false,
+                    message = $"刪除備註模板時發生錯誤: {ex.Message}"
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> TogglePointReasonTemplate(int id)
+        {
+            try
+            {
+                var success = await _pointReasonTemplateService.ToggleActiveStatusAsync(id);
+                if (success)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        message = "狀態切換成功"
+                    });
+                }
+                else
+                {
+                    return Json(new { success = false, message = "找不到指定的備註模板或切換失敗" });
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"TogglePointReasonTemplate API 錯誤: {ex}");
+                return Json(new
+                {
+                    success = false,
+                    message = $"切換備註模板狀態時發生錯誤: {ex.Message}"
                 });
             }
         }

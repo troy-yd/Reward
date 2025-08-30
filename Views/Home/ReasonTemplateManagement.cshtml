@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>備註模板管理 - Reward System</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: #f5f7fa;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .management-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .panel-title {
+            font-size: 22px;
+            color: #495057;
+            font-weight: bold;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin: 2px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-warning { background: var(--warning); color: #212529; }
+        .btn-info { background: var(--info); color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .templates-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .templates-table th,
+        .templates-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .templates-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .templates-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .operation-type-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .operation-type-badge.add {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .operation-type-badge.deduct {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .operation-type-badge.common {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-badge.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .actions-cell {
+            white-space: nowrap;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        /* Modal 樣式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-dialog {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #495057;
+        }
+
+        .form-row {
+            margin-bottom: 15px;
+        }
+
+        .form-row label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-row input,
+        .form-row select,
+        .form-row textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-row textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .pagination button:hover {
+            background: #f8f9fa;
+        }
+
+        .pagination button.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="back-button">
+        <a href="/Home/Admin" class="btn btn-secondary">← 返回管理首頁</a>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📝 備註模板管理</h1>
+            <p>管理點數操作的預設備註選項</p>
+        </div>
+
+        <div id="alertBox" class="alert"></div>
+
+        <div class="management-panel">
+            <div class="panel-header">
+                <div class="panel-title">備註模板列表</div>
+                <button class="btn btn-success" onclick="openCreateModal()">➕ 新增模板</button>
+            </div>
+
+            <!-- 篩選器 -->
+            <div class="filter-row">
+                <div class="form-group">
+                    <label for="operationTypeFilter">操作類型</label>
+                    <select id="operationTypeFilter" onchange="loadTemplates()">
+                        <option value="">全部</option>
+                        <option value="1">加點</option>
+                        <option value="2">扣點</option>
+                        <option value="3">通用</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="statusFilter">狀態</label>
+                    <select id="statusFilter" onchange="loadTemplates()">
+                        <option value="">全部</option>
+                        <option value="true">啟用</option>
+                        <option value="false">停用</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-info" onclick="loadTemplates()">🔍 篩選</button>
+                </div>
+            </div>
+
+            <!-- 模板表格 -->
+            <table class="templates-table">
+                <thead>
+                    <tr>
+                        <th>備註內容</th>
+                        <th>操作類型</th>
+                        <th>排序</th>
+                        <th>狀態</th>
+                        <th>建立時間</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="templatesTableBody">
+                    <!-- 動態載入 -->
+                </tbody>
+            </table>
+
+            <!-- 分頁 -->
+            <div class="pagination" id="pagination">
+                <!-- 動態載入 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增/編輯模板 Modal -->
+    <div id="templateModal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-header" id="modalTitle">新增備註模板</div>
+            <form id="templateForm">
+                <input type="hidden" id="templateId" />
+                <div class="form-row">
+                    <label for="reasonText">備註內容</label>
+                    <textarea id="reasonText" placeholder="例如：購買便當套餐" required></textarea>
+                </div>
+                <div class="form-row">
+                    <label for="operationType">操作類型</label>
+                    <select id="operationType" required>
+                        <option value="">請選擇</option>
+                        <option value="1">加點</option>
+                        <option value="2">扣點</option>
+                        <option value="3">通用</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="sortOrder">排序序號</label>
+                    <input type="number" id="sortOrder" value="0" min="0" />
+                </div>
+                <div class="form-row">
+                    <label for="isActive">狀態</label>
+                    <select id="isActive">
+                        <option value="true">啟用</option>
+                        <option value="false">停用</option>
+                    </select>
+                </div>
+            </form>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeTemplateModal()">取消</button>
+                <button class="btn btn-success" onclick="submitTemplate()">確認</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let pageSize = 20;
+        let editingTemplateId = null;
+
+        // 頁面載入時初始化
+        $(document).ready(function() {
+            loadTemplates();
+        });
+
+        // 載入模板列表
+        function loadTemplates(page = 1) {
+            currentPage = page;
+            
+            const operationType = $('#operationTypeFilter').val();
+            const isActive = $('#statusFilter').val();
+            
+            const params = {
+                pageIndex: page,
+                pageSize: pageSize
+            };
+            
+            if (operationType) params.operationType = operationType;
+            if (isActive !== '') params.isActive = isActive;
+
+            $.get('/Home/SearchPointReasonTemplates', params)
+                .done(function(response) {
+                    if (response.success) {
+                        displayTemplates(response.data.items);
+                        displayPagination(response.data.totalCount);
+                    } else {
+                        showAlert(response.message || '載入失敗', 'danger');
+                    }
+                })
+                .fail(function() {
+                    showAlert('載入模板列表時發生錯誤', 'danger');
+                });
+        }
+
+        // 顯示模板列表
+        function displayTemplates(templates) {
+            const tbody = $('#templatesTableBody');
+            tbody.empty();
+
+            if (templates.length === 0) {
+                tbody.html('<tr><td colspan="6" style="text-align: center;">暫無資料</td></tr>');
+                return;
+            }
+
+            templates.forEach(template => {
+                const row = `
+                    <tr>
+                        <td>${template.ReasonText}</td>
+                        <td><span class="operation-type-badge ${getOperationTypeClass(template.OperationType)}">${template.OperationTypeName}</span></td>
+                        <td>${template.SortOrder}</td>
+                        <td><span class="status-badge ${template.IsActive ? 'active' : 'inactive'}">${template.IsActive ? '啟用' : '停用'}</span></td>
+                        <td>${new Date(template.CreatedAt).toLocaleDateString()}</td>
+                        <td class="actions-cell">
+                            <button class="btn btn-info btn-small" onclick="editTemplate(${template.Id})">編輯</button>
+                            <button class="btn btn-warning btn-small" onclick="toggleTemplate(${template.Id})">${template.IsActive ? '停用' : '啟用'}</button>
+                            <button class="btn btn-danger btn-small" onclick="deleteTemplate(${template.Id})">刪除</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.append(row);
+            });
+        }
+
+        // 顯示分頁
+        function displayPagination(totalCount) {
+            const pagination = $('#pagination');
+            pagination.empty();
+
+            const totalPages = Math.ceil(totalCount / pageSize);
+            
+            if (totalPages <= 1) return;
+
+            // 上一頁
+            if (currentPage > 1) {
+                pagination.append(`<button onclick="loadTemplates(${currentPage - 1})">上一頁</button>`);
+            }
+
+            // 頁碼
+            for (let i = 1; i <= totalPages; i++) {
+                const activeClass = i === currentPage ? 'active' : '';
+                pagination.append(`<button class="${activeClass}" onclick="loadTemplates(${i})">${i}</button>`);
+            }
+
+            // 下一頁
+            if (currentPage < totalPages) {
+                pagination.append(`<button onclick="loadTemplates(${currentPage + 1})">下一頁</button>`);
+            }
+        }
+
+        // 新增模板
+        function openCreateModal() {
+            editingTemplateId = null;
+            $('#modalTitle').text('新增備註模板');
+            $('#templateForm')[0].reset();
+            $('#templateId').val('');
+            $('#templateModal').addClass('show');
+        }
+
+        // 編輯模板
+        function editTemplate(id) {
+            editingTemplateId = id;
+            $('#modalTitle').text('編輯備註模板');
+
+            $.get('/Home/GetPointReasonTemplate', { id: id })
+                .done(function(response) {
+                    if (response.success) {
+                        const template = response.data;
+                        $('#templateId').val(template.Id);
+                        $('#reasonText').val(template.ReasonText);
+                        $('#operationType').val(template.OperationType);
+                        $('#sortOrder').val(template.SortOrder);
+                        $('#isActive').val(template.IsActive.toString());
+                        $('#templateModal').addClass('show');
+                    } else {
+                        showAlert('載入模板資料失敗', 'danger');
+                    }
+                })
+                .fail(function() {
+                    showAlert('載入模板資料時發生錯誤', 'danger');
+                });
+        }
+
+        // 關閉模板彈窗
+        function closeTemplateModal() {
+            $('#templateModal').removeClass('show');
+        }
+
+        // 提交模板
+        function submitTemplate() {
+            const formData = {
+                ReasonText: $('#reasonText').val().trim(),
+                OperationType: parseInt($('#operationType').val()),
+                SortOrder: parseInt($('#sortOrder').val()) || 0,
+                IsActive: $('#isActive').val() === 'true'
+            };
+
+            if (!formData.ReasonText) {
+                showAlert('請輸入備註內容', 'danger');
+                return;
+            }
+
+            if (!formData.OperationType) {
+                showAlert('請選擇操作類型', 'danger');
+                return;
+            }
+
+            const url = editingTemplateId 
+                ? `/Home/UpdatePointReasonTemplate?id=${editingTemplateId}` 
+                : '/Home/CreatePointReasonTemplate';
+                
+            const method = 'POST';
+
+            $.ajax({
+                url: url,
+                type: method,
+                data: formData,
+                success: function(response) {
+                    if (response.success) {
+                        showAlert(editingTemplateId ? '更新成功' : '新增成功', 'success');
+                        closeTemplateModal();
+                        loadTemplates(currentPage);
+                    } else {
+                        showAlert(response.message || '操作失敗', 'danger');
+                    }
+                },
+                error: function() {
+                    showAlert('操作時發生錯誤', 'danger');
+                }
+            });
+        }
+
+        // 切換狀態
+        function toggleTemplate(id) {
+            if (!confirm('確定要切換此模板的狀態嗎？')) return;
+
+            $.post('/Home/TogglePointReasonTemplate', { id: id })
+                .done(function(response) {
+                    if (response.success) {
+                        showAlert('狀態切換成功', 'success');
+                        loadTemplates(currentPage);
+                    } else {
+                        showAlert(response.message || '切換失敗', 'danger');
+                    }
+                })
+                .fail(function() {
+                    showAlert('切換狀態時發生錯誤', 'danger');
+                });
+        }
+
+        // 刪除模板
+        function deleteTemplate(id) {
+            if (!confirm('確定要刪除此備註模板嗎？此操作無法恢復。')) return;
+
+            $.post('/Home/DeletePointReasonTemplate', { id: id })
+                .done(function(response) {
+                    if (response.success) {
+                        showAlert('刪除成功', 'success');
+                        loadTemplates(currentPage);
+                    } else {
+                        showAlert(response.message || '刪除失敗', 'danger');
+                    }
+                })
+                .fail(function() {
+                    showAlert('刪除時發生錯誤', 'danger');
+                });
+        }
+
+        // 工具函式
+        function getOperationTypeClass(operationType) {
+            switch(operationType) {
+                case 1: return 'add';
+                case 2: return 'deduct';
+                case 3: return 'common';
+                default: return 'common';
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertBox = $('#alertBox');
+            alertBox.text(message);
+            alertBox.removeClass('alert-success alert-danger').addClass('alert-' + type + ' show');
+            
+            setTimeout(() => {
+                alertBox.removeClass('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

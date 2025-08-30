@@ -136,6 +136,20 @@ namespace Reward.Data
                     CreatedAt datetime2 NOT NULL DEFAULT GETDATE()
                 )";
 
+            // 建立點數操作備註模板表
+            var createPointReasonTemplatesTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='PointReasonTemplates' AND xtype='U')
+                CREATE TABLE PointReasonTemplates (
+                    Id INT IDENTITY(1,1) PRIMARY KEY,
+                    ReasonText NVARCHAR(200) NOT NULL,
+                    OperationType INT NOT NULL, -- 1:加點, 2:扣點, 3:通用
+                    IsActive BIT NOT NULL DEFAULT 1,
+                    SortOrder INT NOT NULL DEFAULT 0,
+                    CreatedAt DATETIME2 DEFAULT GETDATE(),
+                    UpdatedAt DATETIME2 DEFAULT GETDATE(),
+                    CreatedBy NVARCHAR(100) NULL
+                )";
+
             await connection.ExecuteAsync(createMembersTable);
             await connection.ExecuteAsync(createPointCardsTable);
             await connection.ExecuteAsync(createMemberCardProgressTable);
@@ -144,6 +158,7 @@ namespace Reward.Data
             await connection.ExecuteAsync(createUsersTable);
             await connection.ExecuteAsync(createApiKeysTable);
             await connection.ExecuteAsync(createAuditLogsTable);
+            await connection.ExecuteAsync(createPointReasonTemplatesTable);
 
             // 補齊既有資料表缺少的欄位（相容舊版資料庫結構）
             var alterMemberCardProgressColumns = @"
@@ -238,6 +253,40 @@ namespace Reward.Data
                     (5, 1, 15, '首次消費獎勵', 'operator1')";
 
             await connection.ExecuteAsync(insertTransactions);
+
+            // 插入預設的點數操作備註模板
+            var insertPointReasonTemplates = @"
+                IF NOT EXISTS (SELECT 1 FROM PointReasonTemplates)
+                INSERT INTO PointReasonTemplates (ReasonText, OperationType, SortOrder, CreatedBy)
+                VALUES 
+                    -- 加點模板 (OperationType = 1)
+                    ('購買便當套餐', 1, 1, 'system'),
+                    ('購買飲品', 1, 2, 'system'),
+                    ('購買甜品', 1, 3, 'system'),
+                    ('生日特別加點', 1, 4, 'system'),
+                    ('推薦朋友獎勵', 1, 5, 'system'),
+                    ('首次消費獎勵', 1, 6, 'system'),
+                    ('活動促銷加點', 1, 7, 'system'),
+                    ('大額消費獎勵', 1, 8, 'system'),
+                    ('會員升級獎勵', 1, 9, 'system'),
+                    ('節日特別獎勵', 1, 10, 'system'),
+                    
+                    -- 扣點模板 (OperationType = 2)
+                    ('兌換免費便當', 2, 1, 'system'),
+                    ('兌換免費飲品', 2, 2, 'system'),
+                    ('兌換優惠券', 2, 3, 'system'),
+                    ('兌換小禮品', 2, 4, 'system'),
+                    ('折抵餐費', 2, 5, 'system'),
+                    ('管理員調整', 2, 6, 'system'),
+                    ('系統錯誤修正', 2, 7, 'system'),
+                    ('兌換會員專屬商品', 2, 8, 'system'),
+                    
+                    -- 通用模板 (OperationType = 3)
+                    ('人工調整', 3, 1, 'system'),
+                    ('客服處理', 3, 2, 'system'),
+                    ('補償點數', 3, 3, 'system')";
+
+            await connection.ExecuteAsync(insertPointReasonTemplates);
         }
     }
 }
