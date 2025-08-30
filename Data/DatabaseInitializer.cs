@@ -144,6 +144,22 @@ namespace Reward.Data
             await connection.ExecuteAsync(createUsersTable);
             await connection.ExecuteAsync(createApiKeysTable);
             await connection.ExecuteAsync(createAuditLogsTable);
+
+            // 補齊既有資料表缺少的欄位（相容舊版資料庫結構）
+            var alterMemberCardProgressColumns = @"
+                IF EXISTS (SELECT 1 FROM sysobjects WHERE name='MemberCardProgress' and xtype='U')
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'StampData' AND Object_ID = Object_ID('dbo.MemberCardProgress'))
+                        ALTER TABLE dbo.MemberCardProgress ADD StampData nvarchar(1000) NULL;
+
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'ThemeSettings' AND Object_ID = Object_ID('dbo.MemberCardProgress'))
+                        ALTER TABLE dbo.MemberCardProgress ADD ThemeSettings nvarchar(500) NULL CONSTRAINT DF_MCP_ThemeSettings DEFAULT 'theme-1';
+
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'CardTemplate' AND Object_ID = Object_ID('dbo.MemberCardProgress'))
+                        ALTER TABLE dbo.MemberCardProgress ADD CardTemplate nvarchar(50) NULL CONSTRAINT DF_MCP_CardTemplate DEFAULT 'standard';
+                END";
+
+            await connection.ExecuteAsync(alterMemberCardProgressColumns);
         }
 
         public async Task SeedTestDataAsync()
