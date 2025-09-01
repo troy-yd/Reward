@@ -1059,11 +1059,36 @@
                     <input type="text" id="searchInput" placeholder="輸入電話號碼或會員代碼 (如: 0912345678 或 A0001)">
                 </div>
                 <button class="btn btn-primary btn-large" onclick="searchMember()">🔍 查詢會員</button>
-                <button class="btn btn-success btn-large" onclick="showAddMember()">➕ 新增會員</button>
+                <button class="btn btn-success btn-large" onclick="showCreateMemberForm()">➕ 新增會員</button>
             </div>
         </div>
 
         <div id="alertBox" class="alert"></div>
+
+        <!-- 新增會員表單 -->
+        <div id="createMemberForm" class="member-info" style="display: none;">
+            <h3>👤 新增會員</h3>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label for="newMemberName">姓名 *</label>
+                <input type="text" id="newMemberName" placeholder="請輸入會員姓名">
+            </div>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label for="newMemberPhone">電話 *</label>
+                <input type="text" id="newMemberPhone" placeholder="請輸入手機號碼 (如: 0912345678)">
+            </div>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label for="newMemberEmail">Email</label>
+                <input type="email" id="newMemberEmail" placeholder="請輸入Email (可選)">
+            </div>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label for="newMemberInitialPoints">初始點數</label>
+                <input type="number" id="newMemberInitialPoints" value="0" min="0" placeholder="設定初始點數 (預設為0)">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                <button class="btn btn-success btn-large" onclick="createMember()">✅ 建立會員</button>
+                <button class="btn btn-danger btn-large" onclick="cancelCreateMember()">❌ 取消</button>
+            </div>
+        </div>
 
         <!-- 會員資訊區 -->
         <div id="memberInfo" class="member-info">
@@ -1996,8 +2021,89 @@
             }, 2000);
         }
 
-        function showAddMember() {
-            alert('新增會員功能開發中...');
+        // ==================== 新增會員功能 ====================
+
+        // 顯示新增會員表單
+        function showCreateMemberForm() {
+            $('#createMemberForm').show();
+            $('#memberInfo').removeClass('show'); // 隱藏會員資訊，但不影響後續顯示
+            $('#newMemberName').focus();
+        }
+
+        // 取消新增會員
+        function cancelCreateMember() {
+            $('#createMemberForm').hide();
+            clearCreateMemberForm();
+            // 如果有當前會員，重新顯示會員資訊
+            if (currentMember) {
+                $('#memberInfo').addClass('show');
+            }
+        }
+
+        // 清空新增會員表單
+        function clearCreateMemberForm() {
+            $('#newMemberName').val('');
+            $('#newMemberPhone').val('');
+            $('#newMemberEmail').val('');
+            $('#newMemberInitialPoints').val('0');
+        }
+
+        // 建立新會員
+        function createMember() {
+            const name = $('#newMemberName').val().trim();
+            const phone = $('#newMemberPhone').val().trim();
+            const email = $('#newMemberEmail').val().trim();
+            const initialPoints = parseInt($('#newMemberInitialPoints').val()) || 0;
+
+            // 驗證必填欄位
+            if (!name) {
+                showAlert('請輸入會員姓名', 'danger');
+                $('#newMemberName').focus();
+                return;
+            }
+
+            if (!phone) {
+                showAlert('請輸入會員電話', 'danger');
+                $('#newMemberPhone').focus();
+                return;
+            }
+
+            // 簡單的電話格式驗證
+            const phoneRegex = /^09\d{8}$/;
+            if (!phoneRegex.test(phone)) {
+                showAlert('電話格式錯誤，請輸入正確的手機號碼 (如: 0912345678)', 'danger');
+                $('#newMemberPhone').focus();
+                return;
+            }
+
+            const memberData = {
+                Name: name,
+                Phone: phone,
+                Email: email || null,
+                InitialPoints: initialPoints
+            };
+
+            $.ajax({
+                url: '/Home/CreateMember',
+                type: 'POST',
+                data: memberData,
+                success: function(response) {
+                    if (response.success) {
+                        showSuccessToast(`會員 ${response.data.Name} 建立成功！會員代碼：${response.data.MemberCode}`, true);
+                        cancelCreateMember();
+                        // 自動查詢剛建立的會員
+                        $('#searchInput').val(response.data.MemberCode);
+                        setTimeout(() => {
+                            searchMember();
+                        }, 1000);
+                    } else {
+                        showAlert(response.message || '建立會員失敗', 'danger');
+                    }
+                },
+                error: function() {
+                    showAlert('建立會員時發生錯誤，請稍後再試', 'danger');
+                }
+            });
         }
 
         // Enter鍵查詢功能
