@@ -1041,6 +1041,35 @@
             font-size: 16px;
             flex: 1;
         }
+
+        /* 活動詳情區域樣式 */
+        .activity-details {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+        }
+
+        .activity-info .info-row {
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .activity-info .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .activity-info .info-label {
+            font-weight: 600;
+            min-width: 80px;
+            color: #495057;
+        }
+
+        .activity-info .info-value {
+            flex: 1;
+            color: #212529;
+        }
     </style>
 </head>
 <body>
@@ -1275,24 +1304,33 @@
     <!-- 新增集點卡 Modal -->
     <div id="addCardModal" class="modal" aria-hidden="true">
         <div class="modal-dialog">
-            <div class="modal-header">新增集點卡</div>
+            <div class="modal-header">選擇集點卡活動</div>
             <div class="form-row">
-                <label for="cardNameInput">卡片名稱</label>
-                <input id="cardNameInput" type="text" placeholder="請輸入集點卡名稱" />
-            </div>
-            <div class="form-row">
-                <label for="cardStampsInput">格數（需要幾個章）</label>
-                <select id="cardStampsPreset" onchange="toggleCustomStamps()">
-                    <option value="5">5 格</option>
-                    <option value="8">8 格</option>
-                    <option value="10" selected>10 格</option>
-                    <option value="custom">自訂</option>
+                <label for="activitySelect">請選擇要參與的活動</label>
+                <select id="activitySelect" onchange="updateActivityDetails()">
+                    <option value="">-- 請選擇活動 --</option>
+                    <!-- 動態載入店家活動 -->
                 </select>
-                <input id="cardStampsInput" type="number" min="1" style="display:none; margin-top:8px;" placeholder="輸入自訂格數" />
             </div>
-            <div class="form-row">
-                <label for="cardExpireInput">到期日（可留空）</label>
-                <input id="cardExpireInput" type="date" />
+            <div id="activityDetails" class="activity-details" style="display:none;">
+                <div class="activity-info">
+                    <div class="info-row">
+                        <span class="info-label">活動名稱：</span>
+                        <span id="selectedActivityName" class="info-value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">集點格數：</span>
+                        <span id="selectedActivityStamps" class="info-value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">獎勵內容：</span>
+                        <span id="selectedActivityReward" class="info-value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">有效期限：</span>
+                        <span id="selectedActivityExpiry" class="info-value">-</span>
+                    </div>
+                </div>
             </div>
             <div class="form-row">
                 <label for="cardThemeInput">主題</label>
@@ -1304,7 +1342,7 @@
             </div>
             <div class="modal-actions">
                 <button class="btn btn-secondary" onclick="closeAddCardModal()">取消</button>
-                <button class="btn btn-success" onclick="submitAddCardModal()">建立</button>
+                <button class="btn btn-success" onclick="submitAddCardModal()" disabled id="submitCardBtn">建立集點卡</button>
             </div>
         </div>
     </div>
@@ -2122,18 +2160,106 @@
         // 新增集點卡彈窗
         function addNewCard() { openAddCardModal(); }
 
-        function openAddCardModal(){ if (!currentMember) { showAlert('請先查詢會員', 'danger'); return; } $('#cardNameInput').val(''); $('#cardStampsPreset').val('10'); $('#cardStampsInput').hide().val(''); $('#cardExpireInput').val(''); $('#cardThemeInput').val('theme-1'); $('#modalBackdrop').addClass('show'); $('#addCardModal').addClass('show'); }
+        function openAddCardModal(){ 
+            if (!currentMember) { 
+                showAlert('請先查詢會員', 'danger'); 
+                return; 
+            } 
+            
+            // 重置表單
+            $('#activitySelect').val('');
+            $('#activityDetails').hide();
+            $('#cardThemeInput').val('theme-1'); 
+            $('#submitCardBtn').prop('disabled', true);
+            
+            // 載入可用活動
+            loadAvailableActivities();
+            
+            $('#modalBackdrop').addClass('show'); 
+            $('#addCardModal').addClass('show'); 
+        }
         function closeAddCardModal(){ $('#addCardModal').removeClass('show'); $('#modalBackdrop').removeClass('show'); }
-        function toggleCustomStamps(){ const v = $('#cardStampsPreset').val(); if (v==='custom'){ $('#cardStampsInput').show().focus(); } else { $('#cardStampsInput').hide().val(''); } }
+        
+        // 載入可用活動
+        function loadAvailableActivities() {
+            $.ajax({
+                url: '/Home/GetAvailableActivities',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const select = $('#activitySelect');
+                        select.empty();
+                        select.append('<option value="">-- 請選擇活動 --</option>');
+                        
+                        response.data.forEach(activity => {
+                            select.append(`<option value="${activity.Id}" 
+                                data-name="${activity.CardName}" 
+                                data-stamps="${activity.RequiredPoints}" 
+                                data-reward="${activity.RewardDescription}" 
+                                data-expiry="${activity.ExpiryDays || '無期限'}"
+                            >${activity.CardName} (${activity.RequiredPoints}格)</option>`);
+                        });
+                    } else {
+                        showAlert('載入活動失敗', 'danger');
+                    }
+                },
+                error: function() {
+                    showAlert('載入活動時發生錯誤', 'danger');
+                }
+            });
+        }
+        
+        // 更新活動詳情
+        function updateActivityDetails() {
+            const selectedOption = $('#activitySelect option:selected');
+            const activityId = selectedOption.val();
+            
+            if (activityId) {
+                $('#selectedActivityName').text(selectedOption.data('name'));
+                $('#selectedActivityStamps').text(selectedOption.data('stamps') + ' 格');
+                $('#selectedActivityReward').text(selectedOption.data('reward'));
+                $('#selectedActivityExpiry').text(selectedOption.data('expiry') === '無期限' ? '無期限' : selectedOption.data('expiry') + ' 天');
+                $('#activityDetails').show();
+                $('#submitCardBtn').prop('disabled', false);
+            } else {
+                $('#activityDetails').hide();
+                $('#submitCardBtn').prop('disabled', true);
+            }
+        }
         function submitAddCardModal(){
-            const name = ($('#cardNameInput').val()||'').trim(); if (!name){ showAlert('請輸入卡片名稱', 'danger'); return; }
-            let total; const preset=$('#cardStampsPreset').val(); total = (preset==='custom') ? parseInt($('#cardStampsInput').val()) : parseInt(preset);
-            if (!total || total<=0){ showAlert('請輸入有效格數', 'danger'); return; }
-            const expire=$('#cardExpireInput').val(); const theme=$('#cardThemeInput').val();
-            const req = { MemberIdentifier: currentMember.MemberCode, CardName: name, RequiredStamps: total, ExpiryDate: expire, Theme: theme };
-            $.ajax({ url:'/Home/CreateMemberCard', type:'POST', data:req,
-                success:function(r){ if (r.success){ showSuccessToast('集點卡建立成功', true); loadMemberCards(); closeAddCardModal(); } else { showAlert(r.message || '建立失敗', 'danger'); } },
-                error:function(){ showAlert('建立發生錯誤', 'danger'); }
+            const selectedActivity = $('#activitySelect').val();
+            if (!selectedActivity) {
+                showAlert('請選擇一個活動', 'danger');
+                return;
+            }
+            
+            const selectedOption = $('#activitySelect option:selected');
+            const activityName = selectedOption.data('name');
+            const requiredStamps = selectedOption.data('stamps');
+            const theme = $('#cardThemeInput').val();
+            
+            const req = { 
+                MemberIdentifier: currentMember.MemberCode, 
+                PointCardId: parseInt(selectedActivity),
+                Theme: theme 
+            };
+            
+            $.ajax({ 
+                url: '/Home/CreateMemberCard', 
+                type: 'POST', 
+                data: req,
+                success: function(r) { 
+                    if (r.success) { 
+                        showSuccessToast(`${activityName} 集點卡建立成功`, true); 
+                        loadMemberCards(); 
+                        closeAddCardModal(); 
+                    } else { 
+                        showAlert(r.message || '建立失敗', 'danger'); 
+                    } 
+                },
+                error: function() { 
+                    showAlert('建立發生錯誤', 'danger'); 
+                }
             });
         }
     </script>

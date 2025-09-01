@@ -28,7 +28,7 @@ namespace Reward.Services.Implementations
                 var loyaltyCard = new LoyaltyCardDto
                 {
                     Id = memberCard.Id,
-                    Name = memberCard.CustomName ?? memberCard.PointCard?.CardName ?? "未知集點卡",
+                    Name = memberCard.PointCard?.CardName ?? memberCard.CustomName ?? "未知集點卡",
                     Progress = memberCard.CurrentProgress,
                     Total = memberCard.PointCard?.RequiredPoints ?? stamps.Count,
                     Expire = memberCard.ExpiryDate?.ToString("yyyy-MM-dd") ?? "",
@@ -56,7 +56,7 @@ namespace Reward.Services.Implementations
             return new LoyaltyCardDto
             {
                 Id = memberCard.Id,
-                Name = memberCard.CustomName ?? memberCard.PointCard?.CardName ?? "未知集點卡",
+                Name = memberCard.PointCard?.CardName ?? memberCard.CustomName ?? "未知集點卡",
                 Progress = memberCard.CurrentProgress,
                 Total = memberCard.PointCard?.RequiredPoints ?? stamps.Count,
                 Expire = memberCard.ExpiryDate?.ToString("yyyy-MM-dd") ?? "",
@@ -64,6 +64,30 @@ namespace Reward.Services.Implementations
                 Stamps = stamps,
                 Dates = dates,
                 IsCompleted = memberCard.IsCompleted,
+                RewardDescription = memberCard.PointCard?.RewardDescription ?? ""
+            };
+        }
+
+        public async Task<LoyaltyCardDto> CreateMemberCardByIdAsync(int memberId, int pointCardId, string theme = "theme-1")
+        {
+            // 直接使用指定的 PointCard 建立集點卡
+            var memberCard = await _loyaltyCardRepository.CreateMemberCardAsync(
+                memberId, pointCardId, null, null, theme); // CustomName 設為 null，使用 PointCard 名稱
+
+            var stamps = JsonConvert.DeserializeObject<List<int>>(memberCard.StampData ?? "[]") ?? new List<int>();
+            var dates = GenerateStampDates(stamps, memberCard.CreatedAt);
+
+            return new LoyaltyCardDto
+            {
+                Id = memberCard.Id,
+                Name = memberCard.PointCard?.CardName ?? "未知集點卡", // 使用 PointCard 的官方名稱
+                Progress = 0,
+                Total = memberCard.PointCard?.RequiredPoints ?? stamps.Count,
+                Expire = memberCard.ExpiryDate?.ToString("yyyy-MM-dd") ?? "",
+                Theme = theme,
+                Stamps = stamps,
+                Dates = dates,
+                IsCompleted = false,
                 RewardDescription = memberCard.PointCard?.RewardDescription ?? ""
             };
         }

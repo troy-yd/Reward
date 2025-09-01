@@ -7,6 +7,7 @@ namespace Reward.Services.Interfaces
     {
         Task<List<LoyaltyCardDto>> GetMemberCardsAsync(int memberId);
         Task<LoyaltyCardDto?> GetMemberCardDetailsAsync(int memberCardProgressId);
+        Task<LoyaltyCardDto> CreateMemberCardByIdAsync(int memberId, int pointCardId, string theme = "theme-1");
         Task<LoyaltyCardDto> CreateMemberCardAsync(int memberId, CreateLoyaltyCardRequest request);
         Task<bool> StampCardAsync(StampCardRequest request);
         Task<bool> ChangeCardThemeAsync(ChangeThemeRequest request);

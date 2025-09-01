@@ -417,6 +417,28 @@ namespace Reward.Controllers.MVC
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetAvailableActivities()
+        {
+            try
+            {
+                var activities = await _loyaltyCardService.GetAvailableCardTypesAsync();
+                var activeActivities = activities.Where(a => a.IsActive).ToList();
+                
+                return Json(new { 
+                    success = true, 
+                    data = activeActivities
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"載入活動失敗: {ex.Message}" 
+                });
+            }
+        }
+
         [HttpPost]
         [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
         public async Task<IActionResult> CreateMemberCard(CreateMemberCardRequest request)
@@ -435,6 +457,22 @@ namespace Reward.Controllers.MVC
                     return Json(new { success = false, message = "找不到該會員" });
                 }
 
+                // 新版邏輯：使用 PointCardId 直接建立
+                if (request.PointCardId.HasValue)
+                {
+                    var card = await _loyaltyCardService.CreateMemberCardByIdAsync(
+                        memberResult.Data.Id, 
+                        request.PointCardId.Value, 
+                        request.Theme ?? "theme-1");
+                        
+                    return Json(new { 
+                        success = true, 
+                        data = card,
+                        message = "集點卡建立成功" 
+                    });
+                }
+                
+                // 舊版邏輯：自訂卡片資料（保持相容性）
                 var createRequest = new CreateLoyaltyCardRequest
                 {
                     CardName = request.CardName,
@@ -443,11 +481,11 @@ namespace Reward.Controllers.MVC
                     Theme = request.Theme
                 };
 
-                var card = await _loyaltyCardService.CreateMemberCardAsync(memberResult.Data.Id, createRequest);
+                var legacyCard = await _loyaltyCardService.CreateMemberCardAsync(memberResult.Data.Id, createRequest);
                 
                 return Json(new { 
                     success = true, 
-                    data = card,
+                    data = legacyCard,
                     message = "集點卡建立成功" 
                 });
             }
@@ -855,6 +893,7 @@ namespace Reward.Controllers.MVC
             public int RequiredStamps { get; set; } = 10;
             public string? ExpiryDate { get; set; }
             public string Theme { get; set; } = "theme-1";
+            public int? PointCardId { get; set; }  // 新增：直接選擇活動ID
         }
 
         public class UpdateMemberRequest
