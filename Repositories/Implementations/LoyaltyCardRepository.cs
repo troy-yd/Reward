@@ -41,6 +41,7 @@ namespace Reward.Repositories.Implementations
                         Id = result.Id,
                         MemberId = result.MemberId,
                         PointCardId = result.PointCardId,
+                        CustomName = result.CustomName,
                         CurrentProgress = result.CurrentProgress,
                         IsCompleted = result.IsCompleted,
                         CompletedAt = result.CompletedAt,
@@ -119,7 +120,7 @@ namespace Reward.Repositories.Implementations
             }
         }
 
-        public async Task<MemberCardProgress> CreateMemberCardAsync(int memberId, int pointCardId, DateTime? expiryDate, string theme = "theme-1")
+        public async Task<MemberCardProgress> CreateMemberCardAsync(int memberId, int pointCardId, DateTime? expiryDate, string customName, string theme = "theme-1")
         {
             using var connection = new SqlConnection(_connectionString);
             await connection.OpenAsync(); // 明確打開連線
@@ -140,14 +141,15 @@ namespace Reward.Repositories.Implementations
 
                 var sql = @"
                     INSERT INTO MemberCardProgress 
-                    (MemberId, PointCardId, CurrentProgress, StampData, ThemeSettings, ExpiryDate)
+                    (MemberId, PointCardId, CustomName, CurrentProgress, StampData, ThemeSettings, ExpiryDate)
                     OUTPUT INSERTED.*
-                    VALUES (@MemberId, @PointCardId, 0, @StampData, @ThemeSettings, @ExpiryDate)";
+                    VALUES (@MemberId, @PointCardId, @CustomName, 0, @StampData, @ThemeSettings, @ExpiryDate)";
 
                 var result = await connection.QueryFirstAsync<MemberCardProgress>(sql, new
                 {
                     MemberId = memberId,
                     PointCardId = pointCardId,
+                    CustomName = customName,
                     StampData = stampData,
                     ThemeSettings = theme,
                     ExpiryDate = expiryDate

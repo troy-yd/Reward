@@ -28,7 +28,7 @@ namespace Reward.Services.Implementations
                 var loyaltyCard = new LoyaltyCardDto
                 {
                     Id = memberCard.Id,
-                    Name = memberCard.PointCard?.CardName ?? "未知集點卡",
+                    Name = memberCard.CustomName ?? memberCard.PointCard?.CardName ?? "未知集點卡",
                     Progress = memberCard.CurrentProgress,
                     Total = memberCard.PointCard?.RequiredPoints ?? stamps.Count,
                     Expire = memberCard.ExpiryDate?.ToString("yyyy-MM-dd") ?? "",
@@ -56,7 +56,7 @@ namespace Reward.Services.Implementations
             return new LoyaltyCardDto
             {
                 Id = memberCard.Id,
-                Name = memberCard.PointCard?.CardName ?? "未知集點卡",
+                Name = memberCard.CustomName ?? memberCard.PointCard?.CardName ?? "未知集點卡",
                 Progress = memberCard.CurrentProgress,
                 Total = memberCard.PointCard?.RequiredPoints ?? stamps.Count,
                 Expire = memberCard.ExpiryDate?.ToString("yyyy-MM-dd") ?? "",
@@ -93,7 +93,7 @@ namespace Reward.Services.Implementations
             var pointCardId = selectedCardType?.Id ?? cardTypes.First().Id;
 
             var memberCard = await _loyaltyCardRepository.CreateMemberCardAsync(
-                memberId, pointCardId, expiryDate, request.Theme);
+                memberId, pointCardId, expiryDate, request.CardName, request.Theme);
 
             var stamps = JsonConvert.DeserializeObject<List<int>>(memberCard.StampData ?? "[]") ?? new List<int>();
             var dates = GenerateStampDates(stamps, memberCard.CreatedAt);
@@ -101,7 +101,7 @@ namespace Reward.Services.Implementations
             return new LoyaltyCardDto
             {
                 Id = memberCard.Id,
-                Name = memberCard.PointCard?.CardName ?? request.CardName,
+                Name = request.CardName, // 優先使用用戶輸入的名稱
                 Progress = 0,
                 Total = request.RequiredStamps,
                 Expire = expiryDate?.ToString("yyyy-MM-dd") ?? "",

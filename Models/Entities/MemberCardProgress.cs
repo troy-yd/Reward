@@ -5,6 +5,7 @@ namespace Reward.Models.Entities
         public int Id { get; set; }
         public int MemberId { get; set; }
         public int PointCardId { get; set; }
+        public string? CustomName { get; set; }
         public int CurrentProgress { get; set; }
         public bool IsCompleted { get; set; }
         public DateTime? CompletedAt { get; set; }

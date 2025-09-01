@@ -54,6 +54,7 @@ namespace Reward.Data
                     Id int IDENTITY(1,1) PRIMARY KEY,
                     MemberId int NOT NULL REFERENCES Members(Id),
                     PointCardId int NOT NULL REFERENCES PointCards(Id),
+                    CustomName nvarchar(100) NULL,
                     CurrentProgress int NOT NULL DEFAULT 0,
                     IsCompleted bit NOT NULL DEFAULT 0,
                     CompletedAt datetime2 NULL,
@@ -169,6 +170,8 @@ namespace Reward.Data
 
                     IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'ThemeSettings' AND Object_ID = Object_ID('dbo.MemberCardProgress'))
                         ALTER TABLE dbo.MemberCardProgress ADD ThemeSettings nvarchar(500) NULL CONSTRAINT DF_MCP_ThemeSettings DEFAULT 'theme-1';
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'CustomName' AND Object_ID = Object_ID('dbo.MemberCardProgress'))
+                        ALTER TABLE dbo.MemberCardProgress ADD CustomName nvarchar(100) NULL;
 
                     IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'CardTemplate' AND Object_ID = Object_ID('dbo.MemberCardProgress'))
                         ALTER TABLE dbo.MemberCardProgress ADD CardTemplate nvarchar(50) NULL CONSTRAINT DF_MCP_CardTemplate DEFAULT 'standard';
