@@ -342,6 +342,55 @@ namespace Reward.Controllers.MVC
         }
 
         [HttpGet]
+        public async Task<IActionResult> GetMemberStats()
+        {
+            try
+            {
+                // 取得所有啟用會員的統計資料
+                var searchDto = new MemberSearchDto
+                {
+                    PageIndex = 1,
+                    PageSize = int.MaxValue, // 取得總數
+                    Status = 1
+                };
+
+                var result = await _memberService.GetMembersAsync(searchDto);
+                
+                if (result.Success && result.Data != null)
+                {
+                    // 計算統計資料
+                    var totalMembers = result.Data.TotalCount;
+                    var totalPoints = result.Data.Items.Sum(m => m.CurrentPoints);
+                    
+                    return Json(new { 
+                        success = true, 
+                        data = new {
+                            totalMembers = totalMembers,
+                            totalPoints = totalPoints,
+                            completedCards = 12, // 暫時寫死，之後可以實作真實數據
+                            monthlyRevenue = 15230 // 暫時寫死，之後可以實作真實數據
+                        },
+                        message = "統計資料載入成功" 
+                    });
+                }
+                else
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = "無法載入統計資料" 
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"載入統計資料時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        [HttpGet]
         public async Task<IActionResult> GetMembers(int pageIndex = 1, int pageSize = 10, string? keyword = null)
         {
             try

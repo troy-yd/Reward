@@ -134,6 +134,44 @@
     .btn-danger:hover {
         background: #c0392b;
     }
+
+    .modal-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom: none;
+    }
+
+    .modal-header .close {
+        color: white;
+        opacity: 0.8;
+    }
+
+    .modal-header .close:hover {
+        opacity: 1;
+    }
+
+    .form-group label {
+        font-weight: bold;
+        color: #34495e;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        border: 2px solid #ecf0f1;
+        padding: 12px;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+
+    .invalid-feedback {
+        display: block;
+        font-size: 14px;
+    }
 </style>
 
 <div class="panel">
@@ -215,6 +253,88 @@
     </table>
 </div>
 
+<!-- 新增會員 Modal -->
+<div class="modal fade" id="createMemberModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">➕ 新增會員</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="createMemberForm">
+                    <div class="form-group">
+                        <label for="memberName">會員姓名 <span style="color: red;">*</span></label>
+                        <input type="text" class="form-control" id="memberName" name="name" required>
+                        <div class="invalid-feedback" id="memberNameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="memberPhone">電話號碼 <span style="color: red;">*</span></label>
+                        <input type="tel" class="form-control" id="memberPhone" name="phone" required>
+                        <div class="invalid-feedback" id="memberPhoneError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="memberEmail">電子信箱</label>
+                        <input type="email" class="form-control" id="memberEmail" name="email">
+                        <div class="invalid-feedback" id="memberEmailError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="memberInitialPoints">初始點數</label>
+                        <input type="number" class="form-control" id="memberInitialPoints" name="initialPoints" value="0" min="0">
+                        <div class="invalid-feedback" id="memberInitialPointsError"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-success" onclick="submitCreateMember()">建立會員</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 編輯會員 Modal -->
+<div class="modal fade" id="editMemberModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">✏️ 編輯會員</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editMemberForm">
+                    <input type="hidden" id="editMemberId" name="id">
+                    <div class="form-group">
+                        <label for="editMemberName">會員姓名 <span style="color: red;">*</span></label>
+                        <input type="text" class="form-control" id="editMemberName" name="name" required>
+                        <div class="invalid-feedback" id="editMemberNameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editMemberEmail">電子信箱</label>
+                        <input type="email" class="form-control" id="editMemberEmail" name="email">
+                        <div class="invalid-feedback" id="editMemberEmailError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editMemberStatus">會員狀態</label>
+                        <select class="form-control" id="editMemberStatus" name="status">
+                            <option value="1">啟用</option>
+                            <option value="0">停用</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-warning" onclick="submitEditMember()">更新會員</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
 <script>
     $(document).ready(function() {
@@ -225,13 +345,19 @@
 
     function loadDashboardData() {
         // 載入統計資料
-        $.get('/Home/SearchMember', { identifier: 'A0001' })
+        $.get('/Home/GetMemberStats')
             .done(function(response) {
-                // 模擬統計資料
-                $('#totalMembers').text('5');
-                $('#totalPoints').text('465');
-                $('#completedCards').text('12');
-                $('#monthlyRevenue').text('$15,230');
+                if (response.success && response.data) {
+                    $('#totalMembers').text(response.data.totalMembers);
+                    $('#totalPoints').text(response.data.totalPoints);
+                    $('#completedCards').text(response.data.completedCards);
+                    $('#monthlyRevenue').text('$' + response.data.monthlyRevenue.toLocaleString());
+                } else {
+                    $('#totalMembers').text('N/A');
+                    $('#totalPoints').text('N/A');
+                    $('#completedCards').text('N/A');
+                    $('#monthlyRevenue').text('N/A');
+                }
             })
             .fail(function() {
                 $('#totalMembers').text('N/A');
@@ -316,29 +442,56 @@
     }
 
     function editMember(memberId, currentName, currentEmail, currentStatus) {
-        var newName = prompt('請輸入新的姓名:', currentName);
-        if (newName === null) return;
+        // 填入現有資料
+        $('#editMemberId').val(memberId);
+        $('#editMemberName').val(currentName);
+        $('#editMemberEmail').val(currentEmail || '');
+        $('#editMemberStatus').val(currentStatus);
         
-        var newEmail = prompt('請輸入新的信箱:', currentEmail);
-        if (newEmail === null) return;
+        // 清除驗證錯誤
+        clearValidationErrors('edit');
         
-        var newStatus = confirm('會員狀態 - 確定為啟用，取消為停用') ? 1 : 0;
+        // 顯示 Modal
+        $('#editMemberModal').modal('show');
+    }
+
+    function submitEditMember() {
+        // 清除之前的錯誤訊息
+        clearValidationErrors('edit');
         
-        var updateData = {
-            id: memberId,
-            name: newName,
-            email: newEmail,
-            status: newStatus
+        var formData = {
+            id: parseInt($('#editMemberId').val()),
+            name: $('#editMemberName').val().trim(),
+            email: $('#editMemberEmail').val().trim(),
+            status: parseInt($('#editMemberStatus').val())
         };
         
+        // 前端驗證
+        var isValid = true;
+        
+        if (!formData.name) {
+            showValidationError('editMemberName', 'editMemberNameError', '請輸入會員姓名');
+            isValid = false;
+        }
+        
+        if (formData.email && !isValidEmail(formData.email)) {
+            showValidationError('editMemberEmail', 'editMemberEmailError', '請輸入有效的電子信箱');
+            isValid = false;
+        }
+        
+        if (!isValid) return;
+        
+        // 送出請求
         $.ajax({
             url: '/Home/UpdateMember',
             type: 'POST',
-            data: updateData,
+            data: formData,
             success: function(response) {
                 if (response.success) {
+                    $('#editMemberModal').modal('hide');
                     alert('會員更新成功！');
                     loadMemberList();
+                    loadDashboardData(); // 重新載入統計數據
                 } else {
                     alert('更新失敗：' + response.message);
                 }
@@ -373,30 +526,58 @@
     }
 
     function createNewMember() {
-        var name = prompt('請輸入會員姓名:');
-        if (!name) return;
+        // 清空表單
+        $('#createMemberForm')[0].reset();
+        clearValidationErrors('create');
+        // 顯示 Modal
+        $('#createMemberModal').modal('show');
+    }
+
+    function submitCreateMember() {
+        // 清除之前的錯誤訊息
+        clearValidationErrors('create');
         
-        var phone = prompt('請輸入電話號碼:');
-        if (!phone) return;
-        
-        var email = prompt('請輸入信箱 (可選):');
-        var initialPoints = prompt('初始點數 (可選, 預設0):', '0');
-        
-        var createData = {
-            name: name,
-            phone: phone,
-            email: email,
-            initialPoints: parseInt(initialPoints) || 0
+        var formData = {
+            name: $('#memberName').val().trim(),
+            phone: $('#memberPhone').val().trim(),
+            email: $('#memberEmail').val().trim(),
+            initialPoints: parseInt($('#memberInitialPoints').val()) || 0
         };
         
+        // 前端驗證
+        var isValid = true;
+        
+        if (!formData.name) {
+            showValidationError('memberName', 'memberNameError', '請輸入會員姓名');
+            isValid = false;
+        }
+        
+        if (!formData.phone) {
+            showValidationError('memberPhone', 'memberPhoneError', '請輸入電話號碼');
+            isValid = false;
+        } else if (!isValidPhoneNumber(formData.phone)) {
+            showValidationError('memberPhone', 'memberPhoneError', '請輸入有效的電話號碼');
+            isValid = false;
+        }
+        
+        if (formData.email && !isValidEmail(formData.email)) {
+            showValidationError('memberEmail', 'memberEmailError', '請輸入有效的電子信箱');
+            isValid = false;
+        }
+        
+        if (!isValid) return;
+        
+        // 送出請求
         $.ajax({
             url: '/Home/CreateMember',
             type: 'POST',
-            data: createData,
+            data: formData,
             success: function(response) {
                 if (response.success) {
+                    $('#createMemberModal').modal('hide');
                     alert('會員建立成功！會員代碼：' + response.data.MemberCode);
                     loadMemberList();
+                    loadDashboardData(); // 重新載入統計數據
                 } else {
                     alert('建立失敗：' + response.message);
                 }
@@ -405,6 +586,39 @@
                 alert('建立時發生錯誤');
             }
         });
+    }
+
+    // ================== 表單驗證輔助函數 ==================
+    
+    function showValidationError(inputId, errorId, message) {
+        $('#' + inputId).addClass('is-invalid');
+        $('#' + errorId).text(message);
+    }
+
+    function clearValidationErrors(formType) {
+        if (formType === 'create') {
+            $('#memberName, #memberPhone, #memberEmail, #memberInitialPoints').removeClass('is-invalid');
+            $('#memberNameError, #memberPhoneError, #memberEmailError, #memberInitialPointsError').text('');
+        } else if (formType === 'edit') {
+            $('#editMemberName, #editMemberEmail').removeClass('is-invalid');
+            $('#editMemberNameError, #editMemberEmailError').text('');
+        }
+    }
+
+    function isValidEmail(email) {
+        // 簡單的電子信箱驗證
+        var atSymbol = String.fromCharCode(64); // AT 字符
+        return email.includes(atSymbol) && email.includes('.') && email.length > 5;
+    }
+
+    function isValidPhoneNumber(phone) {
+        // 台灣電話號碼驗證：移除所有非數字字元後，檢查長度和開頭
+        var cleanPhone = phone.replace(/[^0-9]/g, '');
+        return cleanPhone.length >= 8 && cleanPhone.length <= 10 && 
+               (cleanPhone.startsWith('09') || cleanPhone.startsWith('02') || 
+                cleanPhone.startsWith('03') || cleanPhone.startsWith('04') || 
+                cleanPhone.startsWith('05') || cleanPhone.startsWith('06') || 
+                cleanPhone.startsWith('07') || cleanPhone.startsWith('08'));
     }
 </script>
 }

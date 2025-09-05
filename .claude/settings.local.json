@@ -2,7 +2,15 @@
   "permissions": {
     "allow": [
       "Bash(dotnet build)",
-      "Bash(dotnet run:*)"
+      "Bash(dotnet run:*)",
+      "Read(/D:\\Visual Studio 2017\\Reward\\Views\\Home/**)",
+      "Read(/D:\\Visual Studio 2017\\Reward\\Controllers\\MVC/**)",
+      "Read(/D:\\Visual Studio 2017\\Reward\\Services\\Implementations/**)",
+      "Read(/D:\\Visual Studio 2017\\Reward\\Services\\Implementations/**)",
+      "Read(/D:\\Visual Studio 2017\\Reward\\Repositories\\Implementations/**)",
+      "Read(/D:\\Visual Studio 2017\\Reward\\Repositories\\Implementations/**)",
+      "Read(/D:\\Visual Studio 2017\\Reward\\Views\\Home/**)",
+      "Bash(dotnet build:*)"
     ],
     "deny": [],
     "ask": []
