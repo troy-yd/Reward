@@ -3,12 +3,24 @@
   "WorkspaceRootPath": "D:\\Visual Studio 2017\\Reward\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|d:\\visual studio 2017\\reward\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|d:\\visual studio 2017\\reward\\.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|solutionrelative:.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|d:\\visual studio 2017\\reward\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
       "RelativeMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|d:\\visual studio 2017\\reward\\appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|solutionrelative:appsettings.development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|d:\\visual studio 2017\\reward\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|solutionrelative:properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|d:\\visual studio 2017\\reward\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A1BF9741-F675-4E77-BA75-136069CE4E0D}|Reward.csproj|d:\\visual studio 2017\\reward\\views\\home\\admin.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
@@ -33,7 +45,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 1083,
-          "SelectedChildIndex": 16,
+          "SelectedChildIndex": 11,
           "Children": [
             {
               "$type": "Bookmark",
@@ -81,7 +93,44 @@
             },
             {
               "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": ".gitignore",
+              "DocumentMoniker": "D:\\Visual Studio 2017\\Reward\\.gitignore",
+              "RelativeDocumentMoniker": ".gitignore",
+              "ToolTip": "D:\\Visual Studio 2017\\Reward\\.gitignore",
+              "RelativeToolTip": ".gitignore",
+              "ViewState": "AgIAAFgBAAAAAAAAAAAewAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2025-09-06T23:01:51.917Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 2,
+              "Title": "appsettings.Development.json",
+              "DocumentMoniker": "D:\\Visual Studio 2017\\Reward\\appsettings.Development.json",
+              "RelativeDocumentMoniker": "appsettings.Development.json",
+              "ToolTip": "D:\\Visual Studio 2017\\Reward\\appsettings.Development.json",
+              "RelativeToolTip": "appsettings.Development.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-09-06T13:48:03.098Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "D:\\Visual Studio 2017\\Reward\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "Properties\\launchSettings.json",
+              "ToolTip": "D:\\Visual Studio 2017\\Reward\\Properties\\launchSettings.json",
+              "RelativeToolTip": "Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-09-06T13:41:16.471Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
               "Title": "Admin.cshtml",
               "DocumentMoniker": "D:\\Visual Studio 2017\\Reward\\Views\\Home\\Admin.cshtml",
               "RelativeDocumentMoniker": "Views\\Home\\Admin.cshtml",
@@ -99,14 +148,14 @@
               "RelativeDocumentMoniker": "appsettings.json",
               "ToolTip": "D:\\Visual Studio 2017\\Reward\\appsettings.json",
               "RelativeToolTip": "appsettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAEAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
               "WhenOpened": "2025-07-20T14:28:43.491Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 6,
               "Title": "Monitor.cs",
               "DocumentMoniker": "C:\\Users\\troyj\\AppData\\Local\\Temp\\.vsdbgsrc\\1ca169b5f8096b3fd01bc738c77225099d363dea7bb508bd774b256157500bca\\Monitor.cs",
               "ToolTip": "C:\\Users\\troyj\\AppData\\Local\\Temp\\.vsdbgsrc\\1ca169b5f8096b3fd01bc738c77225099d363dea7bb508bd774b256157500bca\\Monitor.cs [\u552F\u8B80]",
@@ -117,7 +166,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 7,
               "Title": "HomeController.cs",
               "DocumentMoniker": "D:\\Visual Studio 2017\\Reward\\Controllers\\MVC\\HomeController.cs",
               "RelativeDocumentMoniker": "Controllers\\MVC\\HomeController.cs",
@@ -129,7 +178,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 8,
               "Title": "MemberService.cs",
               "DocumentMoniker": "D:\\Visual Studio 2017\\Reward\\Services\\Implementations\\MemberService.cs",
               "RelativeDocumentMoniker": "Services\\Implementations\\MemberService.cs",
@@ -141,16 +190,15 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 4,
               "Title": "Program.cs",
               "DocumentMoniker": "D:\\Visual Studio 2017\\Reward\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
               "ToolTip": "D:\\Visual Studio 2017\\Reward\\Program.cs",
               "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAAIIAAAAAAAAAAAAnwJwAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAIIAAAAAAAAAAAAnwJEAAAAHAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-07-20T03:02:24.568Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-07-20T03:02:24.568Z"
             }
           ]
         },
