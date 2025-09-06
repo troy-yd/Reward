@@ -8,6 +8,8 @@ namespace Reward.Models.DTOs
         public int Total { get; set; }
         public string Expire { get; set; } = string.Empty;
         public string Theme { get; set; } = "theme-1";
+        public string CardColor { get; set; } = "#007bff";
+        public string IconClass { get; set; } = "fas fa-star";
         public List<int> Stamps { get; set; } = new();
         public List<string> Dates { get; set; } = new();
         public bool IsCompleted { get; set; }

@@ -177,7 +177,31 @@ namespace Reward.Data
                         ALTER TABLE dbo.MemberCardProgress ADD CardTemplate nvarchar(50) NULL CONSTRAINT DF_MCP_CardTemplate DEFAULT 'standard';
                 END";
 
+            // 補齊 PointCards 表缺少的新欄位
+            var alterPointCardsColumns = @"
+                IF EXISTS (SELECT 1 FROM sysobjects WHERE name='PointCards' and xtype='U')
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'CardColor' AND Object_ID = Object_ID('dbo.PointCards'))
+                        ALTER TABLE dbo.PointCards ADD CardColor nvarchar(20) NULL DEFAULT '#007bff';
+
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'IconClass' AND Object_ID = Object_ID('dbo.PointCards'))
+                        ALTER TABLE dbo.PointCards ADD IconClass nvarchar(50) NULL DEFAULT 'fas fa-star';
+
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'SortOrder' AND Object_ID = Object_ID('dbo.PointCards'))
+                        ALTER TABLE dbo.PointCards ADD SortOrder int NOT NULL DEFAULT 0;
+
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'Terms' AND Object_ID = Object_ID('dbo.PointCards'))
+                        ALTER TABLE dbo.PointCards ADD Terms nvarchar(1000) NULL;
+
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'CreatedBy' AND Object_ID = Object_ID('dbo.PointCards'))
+                        ALTER TABLE dbo.PointCards ADD CreatedBy nvarchar(100) NULL DEFAULT 'system';
+
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE Name = 'UpdatedBy' AND Object_ID = Object_ID('dbo.PointCards'))
+                        ALTER TABLE dbo.PointCards ADD UpdatedBy nvarchar(100) NULL DEFAULT 'system';
+                END";
+
             await connection.ExecuteAsync(alterMemberCardProgressColumns);
+            await connection.ExecuteAsync(alterPointCardsColumns);
         }
 
         public async Task SeedTestDataAsync()

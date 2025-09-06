@@ -1,0 +1,652 @@
+@{
+    ViewData["Title"] = "集點卡類型管理";
+    Layout = "_Layout";
+}
+
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        text-align: center;
+        border-top: 4px solid;
+    }
+
+    .stat-card.total { border-top-color: #3498db; }
+    .stat-card.active { border-top-color: #27ae60; }
+    .stat-card.inactive { border-top-color: #e74c3c; }
+    .stat-card.in-use { border-top-color: #f39c12; }
+
+    .stat-number {
+        font-size: 36px;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        color: #7f8c8d;
+        font-size: 16px;
+    }
+
+    .panel {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    .panel h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 22px;
+        border-bottom: 3px solid #667eea;
+        padding-bottom: 10px;
+    }
+
+    .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .search-box {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .search-box input {
+        padding: 8px 12px;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        width: 200px;
+    }
+
+    .search-box select {
+        padding: 8px 12px;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    .table th, .table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .table th {
+        background: #34495e;
+        color: white;
+        font-weight: bold;
+    }
+
+    .table tr:hover {
+        background: #f8f9fa;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 8px 15px;
+        font-size: 14px;
+        font-weight: bold;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        margin: 2px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary { background: #3498db; color: white; }
+    .btn-primary:hover { background: #2980b9; }
+    .btn-success { background: #27ae60; color: white; }
+    .btn-success:hover { background: #229954; }
+    .btn-warning { background: #f39c12; color: white; }
+    .btn-warning:hover { background: #e67e22; }
+    .btn-danger { background: #e74c3c; color: white; }
+    .btn-danger:hover { background: #c0392b; }
+    .btn-secondary { background: #95a5a6; color: white; }
+    .btn-secondary:hover { background: #7f8c8d; }
+
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .status-active { background: #d4edda; color: #155724; }
+    .status-inactive { background: #f8d7da; color: #721c24; }
+
+    .card-preview {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 14px;
+        color: white;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .pagination button {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        background: white;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+
+    .pagination button:hover { background: #f8f9fa; }
+    .pagination button.active { background: #007bff; color: white; }
+
+    .modal-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom: none;
+    }
+
+    .modal-header .close {
+        color: white;
+        opacity: 0.8;
+    }
+
+    .modal-header .close:hover {
+        opacity: 1;
+    }
+
+    .form-group label {
+        font-weight: bold;
+        color: #34495e;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        border: 2px solid #ecf0f1;
+        padding: 12px;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+
+    .invalid-feedback {
+        display: block;
+        font-size: 14px;
+    }
+
+    .color-picker-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .color-preview {
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        border: 2px solid #ddd;
+    }
+</style>
+
+<div class="panel">
+    <h2>🎫 集點卡類型管理</h2>
+    <p>管理所有集點卡類型，設定獎勵機制和視覺樣式</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card total">
+        <div class="stat-number" id="totalCards">載入中...</div>
+        <div class="stat-label">總類型數</div>
+    </div>
+    <div class="stat-card active">
+        <div class="stat-number" id="activeCards">載入中...</div>
+        <div class="stat-label">啟用中</div>
+    </div>
+    <div class="stat-card inactive">
+        <div class="stat-number" id="inactiveCards">載入中...</div>
+        <div class="stat-label">已停用</div>
+    </div>
+    <div class="stat-card in-use">
+        <div class="stat-number" id="inUseCards">載入中...</div>
+        <div class="stat-label">使用中</div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="toolbar">
+        <div class="search-box">
+            <input type="text" id="searchKeyword" placeholder="搜尋卡片名稱或獎勵...">
+            <select id="statusFilter">
+                <option value="">所有狀態</option>
+                <option value="true">啟用</option>
+                <option value="false">停用</option>
+            </select>
+            <button class="btn btn-primary" onclick="searchCardTypes()">🔍 搜尋</button>
+        </div>
+        <div>
+            <button class="btn btn-success" onclick="openCreateModal()">➕ 新增類型</button>
+            <button class="btn btn-secondary" onclick="loadCardTypes()">🔄 重新整理</button>
+        </div>
+    </div>
+    
+    <table class="table" id="cardTypeTable">
+        <thead>
+            <tr>
+                <th>預覽</th>
+                <th>卡片名稱</th>
+                <th>所需點數</th>
+                <th>獎勵說明</th>
+                <th>有效期</th>
+                <th>使用統計</th>
+                <th>狀態</th>
+                <th>建立時間</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody id="cardTypeTableBody">
+            <tr>
+                <td colspan="9" style="text-align: center;">載入中...</td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <div class="pagination" id="pagination">
+        <!-- 分頁按鈕動態生成 -->
+    </div>
+</div>
+
+<!-- 新增/編輯集點卡類型 Modal -->
+<div class="modal fade" id="cardTypeModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">➕ 新增集點卡類型</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="cardTypeForm">
+                    <input type="hidden" id="cardTypeId" name="id">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="cardName">卡片名稱 <span style="color: red;">*</span></label>
+                                <input type="text" class="form-control" id="cardName" name="cardName" required>
+                                <div class="invalid-feedback" id="cardNameError"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="requiredPoints">所需點數 <span style="color: red;">*</span></label>
+                                <input type="number" class="form-control" id="requiredPoints" name="requiredPoints" min="1" required>
+                                <div class="invalid-feedback" id="requiredPointsError"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rewardDescription">獎勵說明 <span style="color: red;">*</span></label>
+                        <textarea class="form-control" id="rewardDescription" name="rewardDescription" rows="3" required></textarea>
+                        <div class="invalid-feedback" id="rewardDescriptionError"></div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="expiryDays">有效天數</label>
+                                <input type="number" class="form-control" id="expiryDays" name="expiryDays" min="1">
+                                <small class="form-text text-muted">留空表示永久有效</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="sortOrder">排序順序</label>
+                                <input type="number" class="form-control" id="sortOrder" name="sortOrder" value="0">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="isActive">狀態</label>
+                                <select class="form-control" id="isActive" name="isActive">
+                                    <option value="true">啟用</option>
+                                    <option value="false">停用</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="cardColor">卡片顏色</label>
+                                <div class="color-picker-container">
+                                    <input type="color" class="form-control" id="cardColor" name="cardColor" value="#3498db">
+                                    <div class="color-preview" id="colorPreview"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="iconClass">圖示</label>
+                                <input type="text" class="form-control" id="iconClass" name="iconClass" value="🎁">
+                                <small class="form-text text-muted">可使用 Emoji 或文字</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="terms">使用條款</label>
+                        <textarea class="form-control" id="terms" name="terms" rows="3"></textarea>
+                        <small class="form-text text-muted">集點卡的使用條款和限制</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-success" onclick="submitCardType()">儲存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let currentPage = 1;
+    let totalPages = 1;
+    let isEditing = false;
+
+    $(document).ready(function() {
+        loadCardTypeStats();
+        loadCardTypes();
+        
+        // 顏色選擇器事件
+        $('#cardColor').on('change', function() {
+            $('#colorPreview').css('background-color', this.value);
+        });
+        
+        // 初始化顏色預覽
+        $('#colorPreview').css('background-color', '#3498db');
+    });
+
+    function loadCardTypeStats() {
+        // 載入統計資料 (暫時使用模擬數據，之後可以建立專用的統計API)
+        $('#totalCards').text('載入中...');
+        $('#activeCards').text('載入中...');
+        $('#inactiveCards').text('載入中...');
+        $('#inUseCards').text('載入中...');
+        
+        // 模擬統計數據
+        setTimeout(() => {
+            $('#totalCards').text('6');
+            $('#activeCards').text('5');
+            $('#inactiveCards').text('1');
+            $('#inUseCards').text('3');
+        }, 500);
+    }
+
+    function loadCardTypes(page = 1) {
+        const keyword = $('#searchKeyword').val();
+        const statusFilter = $('#statusFilter').val();
+        
+        $.ajax({
+            url: '/Home/GetPointCardTypes',
+            type: 'GET',
+            data: {
+                pageIndex: page,
+                pageSize: 10,
+                keyword: keyword,
+                isActive: statusFilter === '' ? null : statusFilter === 'true'
+            },
+            success: function(response) {
+                if (response.success && response.data) {
+                    renderCardTypeTable(response.data.Items);
+                    updatePagination(response.data);
+                    currentPage = page;
+                } else {
+                    $('#cardTypeTableBody').html('<tr><td colspan="9" style="text-align: center;">載入失敗：' + (response.message || '未知錯誤') + '</td></tr>');
+                }
+            },
+            error: function() {
+                $('#cardTypeTableBody').html('<tr><td colspan="9" style="text-align: center;">載入時發生錯誤</td></tr>');
+            }
+        });
+    }
+
+    function renderCardTypeTable(cardTypes) {
+        const tbody = $('#cardTypeTableBody');
+        tbody.empty();
+
+        if (cardTypes.length === 0) {
+            tbody.append('<tr><td colspan="9" style="text-align: center;">沒有找到集點卡類型</td></tr>');
+            return;
+        }
+
+        cardTypes.forEach(function(card) {
+            const statusBadge = card.IsActive 
+                ? '<span class="status-badge status-active">啟用</span>'
+                : '<span class="status-badge status-inactive">停用</span>';
+                
+            const cardPreview = `<div class="card-preview" style="background-color: ${card.CardColor}">${card.IconClass} ${card.CardName}</div>`;
+            
+            const expiryText = card.ExpiryDays ? `${card.ExpiryDays} 天` : '永久有效';
+            
+            const usageStats = `${card.MembersInUse || 0} 使用中 / ${card.CompletedCards || 0} 已完成`;
+            
+            const createdDate = new Date(card.CreatedAt).toLocaleDateString('zh-TW');
+            
+            const row = `
+                <tr>
+                    <td>${cardPreview}</td>
+                    <td>${card.CardName}</td>
+                    <td>${card.RequiredPoints}</td>
+                    <td>${card.RewardDescription}</td>
+                    <td>${expiryText}</td>
+                    <td>${usageStats}</td>
+                    <td>${statusBadge}</td>
+                    <td>${createdDate}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" onclick="editCardType(${card.Id})">編輯</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteCardType(${card.Id}, '${card.CardName}')">刪除</button>
+                    </td>
+                </tr>
+            `;
+            tbody.append(row);
+        });
+    }
+
+    function updatePagination(data) {
+        totalPages = Math.ceil(data.TotalCount / data.PageSize);
+        const pagination = $('#pagination');
+        pagination.empty();
+
+        if (totalPages <= 1) return;
+
+        // 上一頁按鈕
+        if (currentPage > 1) {
+            pagination.append(`<button onclick="loadCardTypes(${currentPage - 1})">上一頁</button>`);
+        }
+
+        // 頁數按鈕
+        for (let i = 1; i <= totalPages; i++) {
+            const activeClass = i === currentPage ? 'active' : '';
+            pagination.append(`<button class="${activeClass}" onclick="loadCardTypes(${i})">${i}</button>`);
+        }
+
+        // 下一頁按鈕
+        if (currentPage < totalPages) {
+            pagination.append(`<button onclick="loadCardTypes(${currentPage + 1})">下一頁</button>`);
+        }
+    }
+
+    function searchCardTypes() {
+        loadCardTypes(1);
+    }
+
+    function openCreateModal() {
+        isEditing = false;
+        $('#modalTitle').text('➕ 新增集點卡類型');
+        $('#cardTypeForm')[0].reset();
+        $('#cardTypeId').val('');
+        $('#cardColor').val('#3498db');
+        $('#colorPreview').css('background-color', '#3498db');
+        clearValidationErrors();
+        $('#cardTypeModal').modal('show');
+    }
+
+    function editCardType(id) {
+        isEditing = true;
+        $('#modalTitle').text('✏️ 編輯集點卡類型');
+        
+        $.ajax({
+            url: '/Home/GetPointCardType',
+            type: 'GET',
+            data: { id: id },
+            success: function(response) {
+                if (response.success && response.data) {
+                    const card = response.data;
+                    $('#cardTypeId').val(card.Id);
+                    $('#cardName').val(card.CardName);
+                    $('#requiredPoints').val(card.RequiredPoints);
+                    $('#rewardDescription').val(card.RewardDescription);
+                    $('#expiryDays').val(card.ExpiryDays || '');
+                    $('#sortOrder').val(card.SortOrder);
+                    $('#isActive').val(card.IsActive.toString());
+                    $('#cardColor').val(card.CardColor);
+                    $('#iconClass').val(card.IconClass);
+                    $('#terms').val(card.Terms || '');
+                    $('#colorPreview').css('background-color', card.CardColor);
+                    
+                    clearValidationErrors();
+                    $('#cardTypeModal').modal('show');
+                } else {
+                    alert('載入集點卡類型資料失敗：' + (response.message || '未知錯誤'));
+                }
+            },
+            error: function() {
+                alert('載入集點卡類型資料時發生錯誤');
+            }
+        });
+    }
+
+    function submitCardType() {
+        clearValidationErrors();
+        
+        const formData = {
+            cardName: $('#cardName').val().trim(),
+            requiredPoints: parseInt($('#requiredPoints').val()),
+            rewardDescription: $('#rewardDescription').val().trim(),
+            expiryDays: $('#expiryDays').val() ? parseInt($('#expiryDays').val()) : null,
+            sortOrder: parseInt($('#sortOrder').val()) || 0,
+            isActive: $('#isActive').val() === 'true',
+            cardColor: $('#cardColor').val(),
+            iconClass: $('#iconClass').val().trim(),
+            terms: $('#terms').val().trim()
+        };
+        
+        // 前端驗證
+        let isValid = true;
+        
+        if (!formData.cardName) {
+            showValidationError('cardName', 'cardNameError', '請輸入卡片名稱');
+            isValid = false;
+        }
+        
+        if (!formData.requiredPoints || formData.requiredPoints <= 0) {
+            showValidationError('requiredPoints', 'requiredPointsError', '請輸入有效的所需點數');
+            isValid = false;
+        }
+        
+        if (!formData.rewardDescription) {
+            showValidationError('rewardDescription', 'rewardDescriptionError', '請輸入獎勵說明');
+            isValid = false;
+        }
+        
+        if (!isValid) return;
+        
+        const url = isEditing ? `/Home/UpdatePointCardType?id=${$('#cardTypeId').val()}` : '/Home/CreatePointCardType';
+        const method = 'POST';
+        
+        $.ajax({
+            url: url,
+            type: method,
+            data: formData,
+            success: function(response) {
+                if (response.success) {
+                    $('#cardTypeModal').modal('hide');
+                    alert(isEditing ? '集點卡類型更新成功！' : '集點卡類型建立成功！');
+                    loadCardTypes(currentPage);
+                    loadCardTypeStats();
+                } else {
+                    alert((isEditing ? '更新' : '建立') + '失敗：' + response.message);
+                }
+            },
+            error: function() {
+                alert((isEditing ? '更新' : '建立') + '時發生錯誤');
+            }
+        });
+    }
+
+    function deleteCardType(id, name) {
+        if (confirm(`確定要刪除集點卡類型「${name}」嗎？\n\n注意：如果有會員正在使用此類型的集點卡，將無法刪除。`)) {
+            $.ajax({
+                url: '/Home/DeletePointCardType',
+                type: 'POST',
+                data: { id: id },
+                success: function(response) {
+                    if (response.success) {
+                        alert('集點卡類型已刪除');
+                        loadCardTypes(currentPage);
+                        loadCardTypeStats();
+                    } else {
+                        alert('刪除失敗：' + response.message);
+                    }
+                },
+                error: function() {
+                    alert('刪除時發生錯誤');
+                }
+            });
+        }
+    }
+
+    function showValidationError(inputId, errorId, message) {
+        $('#' + inputId).addClass('is-invalid');
+        $('#' + errorId).text(message);
+    }
+
+    function clearValidationErrors() {
+        $('.form-control').removeClass('is-invalid');
+        $('.invalid-feedback').text('');
+    }
+</script>
+}

@@ -1224,7 +1224,7 @@
                             <!-- 集點卡列表 -->
                             <div class="card-list">
                                 <h5>📋 選擇集點卡</h5>
-                                <button class="btn btn-info btn-small" onclick="addNewCard()" style="width: 100%; margin-bottom: 10px;">➕ 新增集點卡</button>
+                                <button class="btn btn-info" onclick="addNewCard()" style="width: 100%; margin-bottom: 10px; font-size: 16px; padding: 12px;">➕ 新增集點卡</button>
                                 <button class="btn btn-warning btn-small" onclick="testCardAPI()" style="width: 100%; margin-bottom: 15px;">🔍 測試 API</button>
                                 <div id="cardsList">
                                     <!-- 動態載入集點卡列表 -->
@@ -1652,7 +1652,7 @@
                                 <div style="text-align: center; padding: 40px;">
                                     <h5>🎫 尚無集點卡</h5>
                                     <p style="color: #6c757d; margin-top: 10px;">該會員尚未有任何集點卡</p>
-                                    <button class="btn btn-info btn-small" onclick="addNewCard()" style="margin-top: 15px;">➕ 新增集點卡</button>
+                                    <button class="btn btn-info" onclick="addNewCard()" style="margin-top: 15px; font-size: 16px; padding: 12px;">➕ 新增集點卡</button>
                                 </div>
                             `);
                         }
@@ -1682,15 +1682,16 @@
             cardsList.empty();
 
             cards.forEach(card => {
+                const expireText = card.Expire ? `到期 ${card.Expire}` : '無期限';
                 const cardItem = $(`
                     <div class="loyalty-card" data-card-id="${card.Id}">
                         <div class="card-hero">
-                            <div class="card-hero-bg ${card.Theme}"></div>
+                            <div class="card-hero-bg ${card.Theme}" style="background-color: ${card.CardColor}"></div>
                             <div class="card-overlay"></div>
-                            <div class="card-badge">LOYALTY</div>
+                            <div class="card-badge"><i class="${card.IconClass}"></i> 集點卡</div>
                             <div class="card-title">${card.Name}</div>
                             <div class="card-progress-text">${card.Progress}/${card.Total}</div>
-                            <div class="card-expire">到期 ${card.Expire || '無期限'}</div>
+                            <div class="card-expire">${expireText}</div>
                         </div>
                     </div>
                 `);
@@ -1726,14 +1727,15 @@
         }
 
         function showCardDetail(card) {
+            const expireText = card.Expire ? `本卡有效期限至 ${card.Expire}` : '本卡無期限';
             const detailHtml = `
                 <div class="big-loyalty-card">
                     <div class="big-card-hero">
-                        <div id="bigCardBg" class="big-card-hero-bg ${card.Theme}"></div>
+                        <div id="bigCardBg" class="big-card-hero-bg ${card.Theme}" style="background-color: ${card.CardColor}"></div>
                         <div class="big-card-overlay"></div>
-                        <div class="big-card-badge">LOYALTY</div>
+                        <div class="big-card-badge"><i class="${card.IconClass}"></i> 集點卡</div>
                         <div class="big-card-title">${card.Name}</div>
-                        <div class="big-card-subtitle">本卡有效期限至 ${card.Expire || '無期限'}</div>
+                        <div class="big-card-subtitle">${expireText}</div>
                         <div class="theme-switcher">
                             <div class="theme-btn theme-1 ${card.Theme === 'theme-1' ? 'active' : ''}" onclick="changeCardTheme('theme-1')"></div>
                             <div class="theme-btn theme-2 ${card.Theme === 'theme-2' ? 'active' : ''}" onclick="changeCardTheme('theme-2')"></div>

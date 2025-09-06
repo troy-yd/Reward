@@ -37,6 +37,11 @@ namespace Reward.Controllers.MVC
             return View();
         }
 
+        public IActionResult CardTypeManagement()
+        {
+            return View();
+        }
+
         [HttpGet]
         public async Task<IActionResult> SearchMember(string identifier)
         {
@@ -680,6 +685,213 @@ namespace Reward.Controllers.MVC
                 return Json(new { 
                     success = false, 
                     message = $"查詢集點卡類型時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        // ================== 集點卡類型管理相關 API ==================
+
+        [HttpGet]
+        public async Task<IActionResult> GetPointCardTypes(int pageIndex = 1, int pageSize = 10, string? keyword = null, bool? isActive = null)
+        {
+            try
+            {
+                var searchDto = new PointCardSearchDto
+                {
+                    PageIndex = pageIndex,
+                    PageSize = pageSize,
+                    Keyword = keyword,
+                    IsActive = isActive
+                };
+
+                var result = await _loyaltyCardService.GetPointCardsAsync(searchDto);
+                
+                if (result.Success)
+                {
+                    return Json(new { 
+                        success = true, 
+                        data = result.Data,
+                        message = result.Message 
+                    });
+                }
+                else
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = result.Message 
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"查詢集點卡類型時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetPointCardType(int id)
+        {
+            try
+            {
+                var result = await _loyaltyCardService.GetPointCardByIdAsync(id);
+                
+                if (result.Success)
+                {
+                    return Json(new { 
+                        success = true, 
+                        data = result.Data,
+                        message = result.Message 
+                    });
+                }
+                else
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = result.Message 
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"查詢集點卡類型時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> CreatePointCardType(CreatePointCardDto createDto)
+        {
+            try
+            {
+                if (createDto == null)
+                {
+                    return Json(new { success = false, message = "集點卡類型資料不能為空" });
+                }
+
+                if (string.IsNullOrEmpty(createDto.CardName))
+                {
+                    return Json(new { success = false, message = "集點卡名稱不能為空" });
+                }
+
+                if (createDto.RequiredPoints <= 0)
+                {
+                    return Json(new { success = false, message = "所需點數必須大於0" });
+                }
+
+                var result = await _loyaltyCardService.CreatePointCardAsync(createDto, "管理員");
+                
+                if (result.Success)
+                {
+                    return Json(new { 
+                        success = true, 
+                        data = result.Data,
+                        message = result.Message 
+                    });
+                }
+                else
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = result.Message 
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"建立集點卡類型時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> UpdatePointCardType(int id, UpdatePointCardDto updateDto)
+        {
+            try
+            {
+                if (updateDto == null)
+                {
+                    return Json(new { success = false, message = "更新資料不能為空" });
+                }
+
+                if (string.IsNullOrEmpty(updateDto.CardName))
+                {
+                    return Json(new { success = false, message = "集點卡名稱不能為空" });
+                }
+
+                if (updateDto.RequiredPoints <= 0)
+                {
+                    return Json(new { success = false, message = "所需點數必須大於0" });
+                }
+
+                var result = await _loyaltyCardService.UpdatePointCardAsync(id, updateDto, "管理員");
+                
+                if (result.Success)
+                {
+                    return Json(new { 
+                        success = true, 
+                        data = result.Data,
+                        message = result.Message 
+                    });
+                }
+                else
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = result.Message 
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"更新集點卡類型時發生錯誤: {ex.Message}" 
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> DeletePointCardType(int id)
+        {
+            try
+            {
+                if (id <= 0)
+                {
+                    return Json(new { success = false, message = "集點卡類型ID無效" });
+                }
+
+                var result = await _loyaltyCardService.DeletePointCardAsync(id);
+                
+                if (result.Success)
+                {
+                    return Json(new { 
+                        success = true, 
+                        message = result.Message 
+                    });
+                }
+                else
+                {
+                    return Json(new { 
+                        success = false, 
+                        message = result.Message 
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"刪除集點卡類型時發生錯誤: {ex.Message}" 
                 });
             }
         }

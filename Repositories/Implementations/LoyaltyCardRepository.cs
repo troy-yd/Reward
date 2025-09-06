@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Dapper;
 using Reward.Models.Entities;
+using Reward.Models.DTOs;
 using Reward.Repositories.Interfaces;
 using Newtonsoft.Json;
 
@@ -343,6 +344,114 @@ namespace Reward.Repositories.Implementations
                 Console.WriteLine($"GetAvailableCardTypesAsync 錯誤: {ex.Message}");
                 throw;
             }
+        }
+
+        // ================== 集點卡類型管理相關方法 ==================
+
+        public async Task<PaginatedResponse<PointCard>> GetPointCardsAsync(PointCardSearchDto searchDto)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            
+            var whereClause = "WHERE 1=1";
+            var parameters = new DynamicParameters();
+            parameters.Add("Offset", (searchDto.PageIndex - 1) * searchDto.PageSize);
+            parameters.Add("PageSize", searchDto.PageSize);
+
+            if (!string.IsNullOrEmpty(searchDto.Keyword))
+            {
+                whereClause += " AND (CardName LIKE @Keyword OR RewardDescription LIKE @Keyword)";
+                parameters.Add("Keyword", $"%{searchDto.Keyword}%");
+            }
+
+            if (searchDto.IsActive.HasValue)
+            {
+                whereClause += " AND IsActive = @IsActive";
+                parameters.Add("IsActive", searchDto.IsActive.Value);
+            }
+
+            var countSql = $"SELECT COUNT(*) FROM PointCards {whereClause}";
+            var totalCount = await connection.QuerySingleAsync<int>(countSql, parameters);
+
+            var sql = $@"
+                SELECT * FROM PointCards 
+                {whereClause}
+                ORDER BY SortOrder, CardName
+                OFFSET @Offset ROWS
+                FETCH NEXT @PageSize ROWS ONLY";
+
+            var pointCards = await connection.QueryAsync<PointCard>(sql, parameters);
+
+            return new PaginatedResponse<PointCard>
+            {
+                Items = pointCards.ToList(),
+                TotalCount = totalCount,
+                PageIndex = searchDto.PageIndex,
+                PageSize = searchDto.PageSize
+            };
+        }
+
+        public async Task<PointCard?> GetPointCardByIdAsync(int id)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = "SELECT * FROM PointCards WHERE Id = @Id";
+            return await connection.QueryFirstOrDefaultAsync<PointCard>(sql, new { Id = id });
+        }
+
+        public async Task<int> CreatePointCardAsync(PointCard pointCard)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = @"
+                INSERT INTO PointCards (CardName, RequiredPoints, RewardDescription, ExpiryDays, IsActive, 
+                                      CardColor, IconClass, SortOrder, Terms, CreatedAt, UpdatedAt, CreatedBy, UpdatedBy)
+                VALUES (@CardName, @RequiredPoints, @RewardDescription, @ExpiryDays, @IsActive,
+                        @CardColor, @IconClass, @SortOrder, @Terms, @CreatedAt, @UpdatedAt, @CreatedBy, @UpdatedBy);
+                SELECT CAST(SCOPE_IDENTITY() as int)";
+            
+            return await connection.QuerySingleAsync<int>(sql, pointCard);
+        }
+
+        public async Task<bool> UpdatePointCardAsync(PointCard pointCard)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = @"
+                UPDATE PointCards 
+                SET CardName = @CardName, RequiredPoints = @RequiredPoints, RewardDescription = @RewardDescription,
+                    ExpiryDays = @ExpiryDays, IsActive = @IsActive, CardColor = @CardColor, IconClass = @IconClass,
+                    SortOrder = @SortOrder, Terms = @Terms, UpdatedAt = @UpdatedAt, UpdatedBy = @UpdatedBy
+                WHERE Id = @Id";
+            
+            var affected = await connection.ExecuteAsync(sql, pointCard);
+            return affected > 0;
+        }
+
+        public async Task<bool> DeletePointCardAsync(int id)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = "UPDATE PointCards SET IsActive = 0, UpdatedAt = GETDATE() WHERE Id = @Id";
+            var affected = await connection.ExecuteAsync(sql, new { Id = id });
+            return affected > 0;
+        }
+
+        public async Task<bool> CheckPointCardInUseAsync(int id)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = "SELECT COUNT(*) FROM MemberCardProgress WHERE PointCardId = @Id AND IsCompleted = 0";
+            var count = await connection.QuerySingleAsync<int>(sql, new { Id = id });
+            return count > 0;
+        }
+
+        public async Task<int> GetPointCardUsageCountAsync(int id)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = "SELECT COUNT(*) FROM MemberCardProgress WHERE PointCardId = @Id";
+            return await connection.QuerySingleAsync<int>(sql, new { Id = id });
+        }
+
+        public async Task<int> GetPointCardCompletionCountAsync(int id)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = "SELECT COUNT(*) FROM MemberCardProgress WHERE PointCardId = @Id AND IsCompleted = 1";
+            return await connection.QuerySingleAsync<int>(sql, new { Id = id });
         }
     }
 }

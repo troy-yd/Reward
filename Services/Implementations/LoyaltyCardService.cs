@@ -33,6 +33,8 @@ namespace Reward.Services.Implementations
                     Total = memberCard.PointCard?.RequiredPoints ?? stamps.Count,
                     Expire = memberCard.ExpiryDate?.ToString("yyyy-MM-dd") ?? "",
                     Theme = memberCard.ThemeSettings ?? "theme-1",
+                    CardColor = memberCard.PointCard?.CardColor ?? "#007bff",
+                    IconClass = memberCard.PointCard?.IconClass ?? "fas fa-star",
                     Stamps = stamps,
                     Dates = dates,
                     IsCompleted = memberCard.IsCompleted,
@@ -61,6 +63,8 @@ namespace Reward.Services.Implementations
                 Total = memberCard.PointCard?.RequiredPoints ?? stamps.Count,
                 Expire = memberCard.ExpiryDate?.ToString("yyyy-MM-dd") ?? "",
                 Theme = memberCard.ThemeSettings ?? "theme-1",
+                CardColor = memberCard.PointCard?.CardColor ?? "#007bff",
+                IconClass = memberCard.PointCard?.IconClass ?? "fas fa-star",
                 Stamps = stamps,
                 Dates = dates,
                 IsCompleted = memberCard.IsCompleted,
@@ -70,9 +74,17 @@ namespace Reward.Services.Implementations
 
         public async Task<LoyaltyCardDto> CreateMemberCardByIdAsync(int memberId, int pointCardId, string theme = "theme-1")
         {
+            // 取得 PointCard 資訊來計算到期日
+            var pointCard = await _loyaltyCardRepository.GetPointCardByIdAsync(pointCardId);
+            DateTime? expiryDate = null;
+            if (pointCard?.ExpiryDays.HasValue == true)
+            {
+                expiryDate = DateTime.Now.AddDays(pointCard.ExpiryDays.Value);
+            }
+
             // 直接使用指定的 PointCard 建立集點卡
             var memberCard = await _loyaltyCardRepository.CreateMemberCardAsync(
-                memberId, pointCardId, null, null, theme); // CustomName 設為 null，使用 PointCard 名稱
+                memberId, pointCardId, expiryDate, null, theme); // CustomName 設為 null，使用 PointCard 名稱
 
             var stamps = JsonConvert.DeserializeObject<List<int>>(memberCard.StampData ?? "[]") ?? new List<int>();
             var dates = GenerateStampDates(stamps, memberCard.CreatedAt);
@@ -85,6 +97,8 @@ namespace Reward.Services.Implementations
                 Total = memberCard.PointCard?.RequiredPoints ?? stamps.Count,
                 Expire = memberCard.ExpiryDate?.ToString("yyyy-MM-dd") ?? "",
                 Theme = theme,
+                CardColor = memberCard.PointCard?.CardColor ?? "#007bff",
+                IconClass = memberCard.PointCard?.IconClass ?? "fas fa-star",
                 Stamps = stamps,
                 Dates = dates,
                 IsCompleted = false,
@@ -130,6 +144,8 @@ namespace Reward.Services.Implementations
                 Total = request.RequiredStamps,
                 Expire = expiryDate?.ToString("yyyy-MM-dd") ?? "",
                 Theme = request.Theme,
+                CardColor = memberCard.PointCard?.CardColor ?? "#007bff",
+                IconClass = memberCard.PointCard?.IconClass ?? "fas fa-star",
                 Stamps = stamps,
                 Dates = dates,
                 IsCompleted = false,
@@ -189,6 +205,196 @@ namespace Reward.Services.Implementations
         public async Task<List<PointCard>> GetAvailableCardTypesAsync()
         {
             return await _loyaltyCardRepository.GetAvailableCardTypesAsync();
+        }
+
+        // ================== 集點卡類型管理相關方法 ==================
+
+        public async Task<ApiResponseDto<PaginatedResponse<PointCardDto>>> GetPointCardsAsync(PointCardSearchDto searchDto)
+        {
+            try
+            {
+                var result = await _loyaltyCardRepository.GetPointCardsAsync(searchDto);
+                var pointCardDtos = new List<PointCardDto>();
+
+                foreach (var pointCard in result.Items)
+                {
+                    var dto = MapToPointCardDto(pointCard);
+                    // 加入使用統計
+                    dto.MembersInUse = await _loyaltyCardRepository.GetPointCardUsageCountAsync(pointCard.Id);
+                    dto.CompletedCards = await _loyaltyCardRepository.GetPointCardCompletionCountAsync(pointCard.Id);
+                    pointCardDtos.Add(dto);
+                }
+
+                var response = new PaginatedResponse<PointCardDto>
+                {
+                    Items = pointCardDtos,
+                    TotalCount = result.TotalCount,
+                    PageIndex = result.PageIndex,
+                    PageSize = result.PageSize
+                };
+
+                return ApiResponseDto<PaginatedResponse<PointCardDto>>.SuccessResult(response);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<PaginatedResponse<PointCardDto>>.ErrorResult($"查詢集點卡類型時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        public async Task<ApiResponseDto<PointCardDto>> GetPointCardByIdAsync(int id)
+        {
+            try
+            {
+                var pointCard = await _loyaltyCardRepository.GetPointCardByIdAsync(id);
+                if (pointCard == null)
+                {
+                    return ApiResponseDto<PointCardDto>.ErrorResult("找不到該集點卡類型", "NOT_FOUND");
+                }
+
+                var dto = MapToPointCardDto(pointCard);
+                dto.MembersInUse = await _loyaltyCardRepository.GetPointCardUsageCountAsync(id);
+                dto.CompletedCards = await _loyaltyCardRepository.GetPointCardCompletionCountAsync(id);
+
+                return ApiResponseDto<PointCardDto>.SuccessResult(dto);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<PointCardDto>.ErrorResult($"查詢集點卡類型時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        public async Task<ApiResponseDto<PointCardDto>> CreatePointCardAsync(CreatePointCardDto createDto, string operatorName = "系統")
+        {
+            try
+            {
+                // 檢查卡片名稱是否重複
+                var searchDto = new PointCardSearchDto { Keyword = createDto.CardName, PageSize = 1 };
+                var existingCards = await _loyaltyCardRepository.GetPointCardsAsync(searchDto);
+                if (existingCards.Items.Any(x => x.CardName.Equals(createDto.CardName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return ApiResponseDto<PointCardDto>.ErrorResult("集點卡名稱已存在", "DUPLICATE_NAME");
+                }
+
+                var pointCard = new PointCard
+                {
+                    CardName = createDto.CardName,
+                    RequiredPoints = createDto.RequiredPoints,
+                    RewardDescription = createDto.RewardDescription,
+                    ExpiryDays = createDto.ExpiryDays,
+                    CardColor = createDto.CardColor,
+                    IconClass = createDto.IconClass,
+                    SortOrder = createDto.SortOrder,
+                    Terms = createDto.Terms,
+                    IsActive = createDto.IsActive,
+                    CreatedAt = DateTime.Now,
+                    UpdatedAt = DateTime.Now,
+                    CreatedBy = operatorName,
+                    UpdatedBy = operatorName
+                };
+
+                var newId = await _loyaltyCardRepository.CreatePointCardAsync(pointCard);
+                pointCard.Id = newId;
+
+                var dto = MapToPointCardDto(pointCard);
+                return ApiResponseDto<PointCardDto>.SuccessResult(dto, "集點卡類型建立成功");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<PointCardDto>.ErrorResult($"建立集點卡類型時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        public async Task<ApiResponseDto<PointCardDto>> UpdatePointCardAsync(int id, UpdatePointCardDto updateDto, string operatorName = "系統")
+        {
+            try
+            {
+                var existingCard = await _loyaltyCardRepository.GetPointCardByIdAsync(id);
+                if (existingCard == null)
+                {
+                    return ApiResponseDto<PointCardDto>.ErrorResult("找不到該集點卡類型", "NOT_FOUND");
+                }
+
+                // 檢查名稱是否與其他卡片重複
+                var searchDto = new PointCardSearchDto { Keyword = updateDto.CardName, PageSize = 100 };
+                var existingCards = await _loyaltyCardRepository.GetPointCardsAsync(searchDto);
+                if (existingCards.Items.Any(x => x.Id != id && x.CardName.Equals(updateDto.CardName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return ApiResponseDto<PointCardDto>.ErrorResult("集點卡名稱已存在", "DUPLICATE_NAME");
+                }
+
+                // 更新實體
+                existingCard.CardName = updateDto.CardName;
+                existingCard.RequiredPoints = updateDto.RequiredPoints;
+                existingCard.RewardDescription = updateDto.RewardDescription;
+                existingCard.ExpiryDays = updateDto.ExpiryDays;
+                existingCard.CardColor = updateDto.CardColor;
+                existingCard.IconClass = updateDto.IconClass;
+                existingCard.SortOrder = updateDto.SortOrder;
+                existingCard.Terms = updateDto.Terms;
+                existingCard.IsActive = updateDto.IsActive;
+                existingCard.UpdatedAt = DateTime.Now;
+                existingCard.UpdatedBy = operatorName;
+
+                var success = await _loyaltyCardRepository.UpdatePointCardAsync(existingCard);
+                if (!success)
+                {
+                    return ApiResponseDto<PointCardDto>.ErrorResult("更新集點卡類型失敗", "UPDATE_FAILED");
+                }
+
+                var dto = MapToPointCardDto(existingCard);
+                return ApiResponseDto<PointCardDto>.SuccessResult(dto, "集點卡類型更新成功");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<PointCardDto>.ErrorResult($"更新集點卡類型時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        public async Task<ApiResponseDto<bool>> DeletePointCardAsync(int id)
+        {
+            try
+            {
+                var existingCard = await _loyaltyCardRepository.GetPointCardByIdAsync(id);
+                if (existingCard == null)
+                {
+                    return ApiResponseDto<bool>.ErrorResult("找不到該集點卡類型", "NOT_FOUND");
+                }
+
+                // 檢查是否有會員正在使用
+                var inUse = await _loyaltyCardRepository.CheckPointCardInUseAsync(id);
+                if (inUse)
+                {
+                    return ApiResponseDto<bool>.ErrorResult("該集點卡類型正在被使用中，無法刪除", "IN_USE");
+                }
+
+                var success = await _loyaltyCardRepository.DeletePointCardAsync(id);
+                return ApiResponseDto<bool>.SuccessResult(success, "集點卡類型刪除成功");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<bool>.ErrorResult($"刪除集點卡類型時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        private static PointCardDto MapToPointCardDto(PointCard pointCard)
+        {
+            return new PointCardDto
+            {
+                Id = pointCard.Id,
+                CardName = pointCard.CardName,
+                RequiredPoints = pointCard.RequiredPoints,
+                RewardDescription = pointCard.RewardDescription,
+                ExpiryDays = pointCard.ExpiryDays,
+                IsActive = pointCard.IsActive,
+                CardColor = pointCard.CardColor,
+                IconClass = pointCard.IconClass,
+                SortOrder = pointCard.SortOrder,
+                Terms = pointCard.Terms,
+                CreatedAt = pointCard.CreatedAt,
+                UpdatedAt = pointCard.UpdatedAt,
+                CreatedBy = pointCard.CreatedBy,
+                UpdatedBy = pointCard.UpdatedBy
+            };
         }
 
         private List<string> GenerateStampDates(List<int> stamps, DateTime createdAt)
