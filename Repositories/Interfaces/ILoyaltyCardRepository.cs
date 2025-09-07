@@ -24,5 +24,9 @@ namespace Reward.Repositories.Interfaces
         Task<bool> CheckPointCardInUseAsync(int id);
         Task<int> GetPointCardUsageCountAsync(int id);
         Task<int> GetPointCardCompletionCountAsync(int id);
+
+        // 統計相關方法
+        Task<int> GetTotalCompletedCardsAsync();
+        Task<int> GetCompletedCardsCountAsync(DateTime startDate, DateTime endDate);
     }
 }

@@ -151,5 +151,67 @@ namespace Reward.Repositories.Implementations
             });
             return affected > 0;
         }
+
+        // 統計查詢方法實作
+        public async Task<int> GetTotalMembersCountAsync()
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = "SELECT COUNT(*) FROM Members WHERE Status = 1";
+            return await connection.QuerySingleAsync<int>(sql);
+        }
+
+        public async Task<int> GetTotalPointsAsync()
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = "SELECT ISNULL(SUM(CurrentPoints), 0) FROM Members WHERE Status = 1";
+            return await connection.QuerySingleAsync<int>(sql);
+        }
+
+        public async Task<decimal> GetAveragePointsPerMemberAsync()
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = @"
+                SELECT 
+                    CASE 
+                        WHEN COUNT(*) = 0 THEN 0 
+                        ELSE CAST(ISNULL(SUM(CurrentPoints), 0) AS DECIMAL(10,2)) / COUNT(*) 
+                    END 
+                FROM Members 
+                WHERE Status = 1";
+            return await connection.QuerySingleAsync<decimal>(sql);
+        }
+
+        public async Task<int> GetActiveMembers(DateTime startDate, DateTime endDate)
+        {
+            // 確保日期範圍在 SQL Server 支援的範圍內
+            var safeStartDate = startDate < new DateTime(1753, 1, 1) ? new DateTime(1753, 1, 1) : startDate;
+            var safeEndDate = endDate > new DateTime(9999, 12, 31) ? new DateTime(9999, 12, 31) : endDate;
+
+            using var connection = new SqlConnection(_connectionString);
+            var sql = @"
+                SELECT COUNT(DISTINCT pt.MemberId) 
+                FROM PointTransactions pt 
+                INNER JOIN Members m ON pt.MemberId = m.Id 
+                WHERE pt.CreatedAt >= @StartDate 
+                    AND pt.CreatedAt < @EndDate 
+                    AND m.Status = 1";
+            return await connection.QuerySingleAsync<int>(sql, new { StartDate = safeStartDate, EndDate = safeEndDate });
+        }
+
+        public async Task<int> GetNewMembersCount(DateTime startDate, DateTime endDate)
+        {
+            // 確保日期範圍在 SQL Server 支援的範圍內
+            var safeStartDate = startDate < new DateTime(1753, 1, 1) ? new DateTime(1753, 1, 1) : startDate;
+            var safeEndDate = endDate > new DateTime(9999, 12, 31) ? new DateTime(9999, 12, 31) : endDate;
+
+            using var connection = new SqlConnection(_connectionString);
+            var sql = @"
+                SELECT COUNT(*) 
+                FROM Members 
+                WHERE CreatedAt >= @StartDate 
+                    AND CreatedAt < @EndDate 
+                    AND Status = 1";
+            return await connection.QuerySingleAsync<int>(sql, new { StartDate = safeStartDate, EndDate = safeEndDate });
+        }
     }
 }

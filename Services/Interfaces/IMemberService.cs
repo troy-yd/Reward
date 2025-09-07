@@ -12,5 +12,8 @@ namespace Reward.Services.Interfaces
         Task<ApiResponseDto<MemberDto>> AddPointsAsync(PointOperationDto operationDto);
         Task<ApiResponseDto<MemberDto>> DeductPointsAsync(PointOperationDto operationDto);
         Task<ApiResponseDto<PaginatedResponse<PointTransactionDto>>> GetMemberPointHistoryAsync(PointTransactionSearchDto searchDto);
+        Task<MemberStatsDto> GetMemberStatsAsync();
+        Task<int> GetMonthlyActiveMembers(DateTime startDate, DateTime endDate);
+        Task<int> GetMonthlyNewMembers(DateTime startDate, DateTime endDate);
     }
 }

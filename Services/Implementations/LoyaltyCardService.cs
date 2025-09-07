@@ -417,5 +417,16 @@ namespace Reward.Services.Implementations
 
             return dates;
         }
+
+        // 統計相關方法實作
+        public async Task<int> GetCompletedCardsCountAsync()
+        {
+            return await _loyaltyCardRepository.GetTotalCompletedCardsAsync();
+        }
+
+        public async Task<int> GetCompletedCardsCountAsync(DateTime startDate, DateTime endDate)
+        {
+            return await _loyaltyCardRepository.GetCompletedCardsCountAsync(startDate, endDate);
+        }
     }
 }

@@ -15,5 +15,12 @@ namespace Reward.Repositories.Interfaces
         Task<bool> DeleteAsync(int id);
         Task<string> GenerateNextMemberCodeAsync();
         Task<bool> UpdatePointsAsync(int memberId, int currentPoints, int totalEarnedPoints);
+
+        // 統計查詢方法
+        Task<int> GetTotalMembersCountAsync();
+        Task<int> GetTotalPointsAsync();
+        Task<decimal> GetAveragePointsPerMemberAsync();
+        Task<int> GetActiveMembers(DateTime startDate, DateTime endDate);
+        Task<int> GetNewMembersCount(DateTime startDate, DateTime endDate);
     }
 }

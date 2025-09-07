@@ -453,5 +453,25 @@ namespace Reward.Repositories.Implementations
             var sql = "SELECT COUNT(*) FROM MemberCardProgress WHERE PointCardId = @Id AND IsCompleted = 1";
             return await connection.QuerySingleAsync<int>(sql, new { Id = id });
         }
+
+        // 統計相關方法實作
+        public async Task<int> GetTotalCompletedCardsAsync()
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = "SELECT COUNT(*) FROM MemberCardProgress WHERE IsCompleted = 1";
+            return await connection.QuerySingleAsync<int>(sql);
+        }
+
+        public async Task<int> GetCompletedCardsCountAsync(DateTime startDate, DateTime endDate)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var sql = @"
+                SELECT COUNT(*) 
+                FROM MemberCardProgress 
+                WHERE IsCompleted = 1 
+                    AND CompletedAt >= @StartDate 
+                    AND CompletedAt < @EndDate";
+            return await connection.QuerySingleAsync<int>(sql, new { StartDate = startDate, EndDate = endDate });
+        }
     }
 }

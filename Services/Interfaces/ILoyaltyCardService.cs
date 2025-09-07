@@ -21,5 +21,9 @@ namespace Reward.Services.Interfaces
         Task<ApiResponseDto<PointCardDto>> CreatePointCardAsync(CreatePointCardDto createDto, string operatorName = "系統");
         Task<ApiResponseDto<PointCardDto>> UpdatePointCardAsync(int id, UpdatePointCardDto updateDto, string operatorName = "系統");
         Task<ApiResponseDto<bool>> DeletePointCardAsync(int id);
+
+        // 統計相關方法
+        Task<int> GetCompletedCardsCountAsync();
+        Task<int> GetCompletedCardsCountAsync(DateTime startDate, DateTime endDate);
     }
 }

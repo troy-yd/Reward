@@ -77,4 +77,3 @@ D:\Visual Studio 2017\Reward\obj\Debug\net8.0\refint\Reward.dll
 D:\Visual Studio 2017\Reward\obj\Debug\net8.0\Reward.pdb
 D:\Visual Studio 2017\Reward\obj\Debug\net8.0\Reward.genruntimeconfig.cache
 D:\Visual Studio 2017\Reward\obj\Debug\net8.0\ref\Reward.dll
-D:\Visual Studio 2017\Reward\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

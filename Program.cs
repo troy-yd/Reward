@@ -43,6 +43,7 @@ builder.Services.AddScoped<IPointReasonTemplateRepository, PointReasonTemplateRe
 builder.Services.AddScoped<IMemberService, MemberService>();
 builder.Services.AddScoped<ILoyaltyCardService, LoyaltyCardService>();
 builder.Services.AddScoped<IPointReasonTemplateService, PointReasonTemplateService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 // AutoMapper
 builder.Services.AddAutoMapper(typeof(MappingProfile));

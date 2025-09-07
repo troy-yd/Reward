@@ -292,5 +292,48 @@ namespace Reward.Services.Implementations
                 return ApiResponseDto<PaginatedResponse<PointTransactionDto>>.ErrorResult($"查詢歷史記錄時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
             }
         }
+
+        // 統計相關方法實作
+        public async Task<MemberStatsDto> GetMemberStatsAsync()
+        {
+            try
+            {
+                var totalMembers = await _memberRepository.GetTotalMembersCountAsync();
+                var totalPoints = await _memberRepository.GetTotalPointsAsync();
+                var averagePoints = await _memberRepository.GetAveragePointsPerMemberAsync();
+
+                // 計算本月範圍
+                var now = DateTime.Now;
+                var monthStart = new DateTime(now.Year, now.Month, 1);
+                var monthEnd = monthStart.AddMonths(1);
+
+                var activeMembers = await _memberRepository.GetActiveMembers(monthStart, monthEnd);
+                var newMembers = await _memberRepository.GetNewMembersCount(monthStart, monthEnd);
+
+                return new MemberStatsDto
+                {
+                    TotalMembers = totalMembers,
+                    TotalPoints = totalPoints,
+                    AveragePointsPerMember = averagePoints,
+                    ActiveMembers = activeMembers,
+                    NewMembers = newMembers,
+                    CompletedCards = 0 // 這個會在 LoyaltyCardService 中計算
+                };
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"取得會員統計時發生錯誤: {ex.Message}");
+            }
+        }
+
+        public async Task<int> GetMonthlyActiveMembers(DateTime startDate, DateTime endDate)
+        {
+            return await _memberRepository.GetActiveMembers(startDate, endDate);
+        }
+
+        public async Task<int> GetMonthlyNewMembers(DateTime startDate, DateTime endDate)
+        {
+            return await _memberRepository.GetNewMembersCount(startDate, endDate);
+        }
     }
 }

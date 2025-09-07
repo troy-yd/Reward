@@ -35,4 +35,14 @@ namespace Reward.Models.DTOs
         public int PageIndex { get; set; } = 1;
         public int PageSize { get; set; } = 10;
     }
+
+    public class MemberStatsDto
+    {
+        public int TotalMembers { get; set; }
+        public int TotalPoints { get; set; }
+        public int ActiveMembers { get; set; } // 本月有點數異動的會員
+        public int NewMembers { get; set; } // 本月新增會員
+        public int CompletedCards { get; set; } // 已完成集點卡數量
+        public decimal AveragePointsPerMember { get; set; } // 平均每位會員點數
+    }
 }

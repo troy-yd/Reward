@@ -1,0 +1,602 @@
+@{
+    ViewData["Title"] = "數據報表分析";
+    Layout = "_Layout";
+}
+
+<style>
+    .reports-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .page-header h1 {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    .date-controls {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .date-controls label {
+        font-weight: bold;
+        color: #34495e;
+    }
+
+    .date-controls input {
+        padding: 8px 12px;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary { background: #3498db; color: white; }
+    .btn-primary:hover { background: #2980b9; transform: translateY(-2px); }
+    .btn-success { background: #27ae60; color: white; }
+    .btn-success:hover { background: #229954; transform: translateY(-2px); }
+
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .chart-panel {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .chart-panel h3 {
+        color: #34495e;
+        margin-bottom: 20px;
+        font-size: 20px;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 400px;
+        margin-bottom: 20px;
+    }
+
+    .stats-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #3498db;
+    }
+
+    .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #7f8c8d;
+    }
+
+    .loading {
+        text-align: center;
+        padding: 40px;
+        color: #7f8c8d;
+    }
+
+    .error {
+        text-align: center;
+        padding: 20px;
+        color: #e74c3c;
+        background: #fadbd8;
+        border-radius: 8px;
+        margin: 10px 0;
+    }
+
+    @@media (max-width: 768px) {
+        .charts-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .date-controls {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .chart-container {
+            height: 300px;
+        }
+    }
+</style>
+
+<div class="reports-container">
+    <div class="page-header">
+        <h1>📊 數據報表分析</h1>
+        <p>深度洞察業務表現，智能驅動營運決策</p>
+    </div>
+
+    <div class="date-controls">
+        <label for="startDate">開始日期：</label>
+        <input type="date" id="startDate" />
+        
+        <label for="endDate">結束日期：</label>
+        <input type="date" id="endDate" />
+        
+        <button class="btn btn-primary" onclick="refreshAllCharts()">🔄 更新報表</button>
+        <button class="btn btn-success" onclick="exportToExcel()">📄 導出Excel</button>
+    </div>
+
+    <div class="charts-grid">
+        <!-- 會員成長趨勢 -->
+        <div class="chart-panel">
+            <h3>👥 會員成長趨勢</h3>
+            <div class="chart-container">
+                <canvas id="memberGrowthChart"></canvas>
+                <div id="memberGrowthLoading" class="loading">載入中...</div>
+                <div id="memberGrowthError" class="error" style="display: none;"></div>
+            </div>
+            <div class="stats-summary" id="memberGrowthStats">
+                <!-- 動態載入統計數據 -->
+            </div>
+        </div>
+
+        <!-- 點數使用統計 -->
+        <div class="chart-panel">
+            <h3>💰 點數使用統計</h3>
+            <div class="chart-container">
+                <canvas id="pointUsageChart"></canvas>
+                <div id="pointUsageLoading" class="loading">載入中...</div>
+                <div id="pointUsageError" class="error" style="display: none;"></div>
+            </div>
+            <div class="stats-summary" id="pointUsageStats">
+                <!-- 動態載入統計數據 -->
+            </div>
+        </div>
+
+        <!-- 集點卡完成統計 -->
+        <div class="chart-panel">
+            <h3>🎫 集點卡完成統計</h3>
+            <div class="chart-container">
+                <canvas id="loyaltyCardChart"></canvas>
+                <div id="loyaltyCardLoading" class="loading">載入中...</div>
+                <div id="loyaltyCardError" class="error" style="display: none;"></div>
+            </div>
+            <div class="stats-summary" id="loyaltyCardStats">
+                <!-- 動態載入統計數據 -->
+            </div>
+        </div>
+
+        <!-- 操作類型分析 -->
+        <div class="chart-panel">
+            <h3>📈 操作類型分析</h3>
+            <div class="chart-container">
+                <canvas id="operationTypeChart"></canvas>
+                <div id="operationTypeLoading" class="loading">載入中...</div>
+                <div id="operationTypeError" class="error" style="display: none;"></div>
+            </div>
+            <div class="stats-summary" id="operationTypeStats">
+                <!-- 動態載入統計數據 -->
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-panel" style="margin-top: 20px;">
+        <h3>📋 報表功能說明</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+            <div style="padding: 15px; background: #e8f8f5; border-radius: 8px; border-left: 4px solid #27ae60;">
+                <strong>會員成長趨勢</strong>
+                <p style="margin: 8px 0 0 0; font-size: 14px; color: #555;">追蹤新會員註冊數量、累計會員總數和每月活躍會員變化</p>
+            </div>
+            <div style="padding: 15px; background: #ebf3fd; border-radius: 8px; border-left: 4px solid #3498db;">
+                <strong>點數使用統計</strong>
+                <p style="margin: 8px 0 0 0; font-size: 14px; color: #555;">分析點數發放與使用情況，了解會員消費行為模式</p>
+            </div>
+            <div style="padding: 15px; background: #fef9e7; border-radius: 8px; border-left: 4px solid #f39c12;">
+                <strong>集點卡完成統計</strong>
+                <p style="margin: 8px 0 0 0; font-size: 14px; color: #555;">監控各類型集點卡的發放與完成情況，評估活動效果</p>
+            </div>
+            <div style="padding: 15px; background: #fdf2e9; border-radius: 8px; border-left: 4px solid #e67e22;">
+                <strong>操作類型分析</strong>
+                <p style="margin: 8px 0 0 0; font-size: 14px; color: #555;">統計不同操作類型的頻率，優化會員服務流程</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let memberGrowthChart, pointUsageChart, loyaltyCardChart, operationTypeChart;
+    
+    $(document).ready(function() {
+        // 設定預設日期範圍（最近30天）
+        const today = new Date();
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(today.getDate() - 30);
+        
+        $('#endDate').val(today.toISOString().split('T')[0]);
+        $('#startDate').val(thirtyDaysAgo.toISOString().split('T')[0]);
+        
+        // 載入所有報表
+        loadAllCharts();
+    });
+
+    function loadAllCharts() {
+        loadMemberGrowthChart();
+        loadPointUsageChart();
+        loadLoyaltyCardChart();
+        loadOperationTypeChart();
+    }
+
+    function refreshAllCharts() {
+        loadAllCharts();
+    }
+
+    function loadMemberGrowthChart() {
+        const loading = $('#memberGrowthLoading');
+        const error = $('#memberGrowthError');
+        
+        loading.show();
+        error.hide();
+        
+        $.get('/Reports/GetMemberGrowthStats')
+            .done(function(response) {
+                loading.hide();
+                if (response.success && response.data) {
+                    renderMemberGrowthChart(response.data);
+                    renderMemberGrowthStats(response.data);
+                } else {
+                    showError('memberGrowthError', response.message || '載入失敗');
+                }
+            })
+            .fail(function() {
+                loading.hide();
+                showError('memberGrowthError', '載入會員成長統計時發生錯誤');
+            });
+    }
+
+    function loadPointUsageChart() {
+        const loading = $('#pointUsageLoading');
+        const error = $('#pointUsageError');
+        const startDate = $('#startDate').val();
+        const endDate = $('#endDate').val();
+        
+        loading.show();
+        error.hide();
+        
+        $.get('/Reports/GetPointUsageStats', { startDate, endDate })
+            .done(function(response) {
+                loading.hide();
+                if (response.success && response.data) {
+                    renderPointUsageChart(response.data);
+                    renderPointUsageStats(response.data);
+                } else {
+                    showError('pointUsageError', response.message || '載入失敗');
+                }
+            })
+            .fail(function() {
+                loading.hide();
+                showError('pointUsageError', '載入點數使用統計時發生錯誤');
+            });
+    }
+
+    function loadLoyaltyCardChart() {
+        const loading = $('#loyaltyCardLoading');
+        const error = $('#loyaltyCardError');
+        
+        loading.show();
+        error.hide();
+        
+        $.get('/Reports/GetLoyaltyCardStats')
+            .done(function(response) {
+                loading.hide();
+                if (response.success && response.data) {
+                    renderLoyaltyCardChart(response.data);
+                    renderLoyaltyCardStats(response.data);
+                } else {
+                    showError('loyaltyCardError', response.message || '載入失敗');
+                }
+            })
+            .fail(function() {
+                loading.hide();
+                showError('loyaltyCardError', '載入集點卡統計時發生錯誤');
+            });
+    }
+
+    function loadOperationTypeChart() {
+        const loading = $('#operationTypeLoading');
+        const error = $('#operationTypeError');
+        
+        loading.show();
+        error.hide();
+        
+        $.get('/Reports/GetPointUsageStats')
+            .done(function(response) {
+                loading.hide();
+                if (response.success && response.data && response.data.OperationStats) {
+                    renderOperationTypeChart(response.data.OperationStats);
+                    renderOperationTypeStats(response.data.OperationStats);
+                } else {
+                    showError('operationTypeError', response.message || '載入失敗');
+                }
+            })
+            .fail(function() {
+                loading.hide();
+                showError('operationTypeError', '載入操作類型統計時發生錯誤');
+            });
+    }
+
+    function renderMemberGrowthChart(data) {
+        const ctx = document.getElementById('memberGrowthChart').getContext('2d');
+        
+        if (memberGrowthChart) {
+            memberGrowthChart.destroy();
+        }
+        
+        memberGrowthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.MonthlyData.map(d => d.Month),
+                datasets: [
+                    {
+                        label: '新增會員',
+                        data: data.MonthlyData.map(d => d.NewMembers),
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: '活躍會員',
+                        data: data.MonthlyData.map(d => d.ActiveMembers),
+                        borderColor: '#27ae60',
+                        backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                }
+            }
+        });
+    }
+
+    function renderPointUsageChart(data) {
+        const ctx = document.getElementById('pointUsageChart').getContext('2d');
+        
+        if (pointUsageChart) {
+            pointUsageChart.destroy();
+        }
+        
+        pointUsageChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.DailyData.slice(-14).map(d => d.Date), // 最近14天
+                datasets: [
+                    {
+                        label: '點數發放',
+                        data: data.DailyData.slice(-14).map(d => d.PointsAdded),
+                        backgroundColor: 'rgba(52, 152, 219, 0.8)',
+                        borderColor: '#3498db',
+                        borderWidth: 1
+                    },
+                    {
+                        label: '點數扣除',
+                        data: data.DailyData.slice(-14).map(d => -d.PointsDeducted), // 負值顯示
+                        backgroundColor: 'rgba(231, 76, 60, 0.8)',
+                        borderColor: '#e74c3c',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                }
+            }
+        });
+    }
+
+    function renderLoyaltyCardChart(data) {
+        const ctx = document.getElementById('loyaltyCardChart').getContext('2d');
+        
+        if (loyaltyCardChart) {
+            loyaltyCardChart.destroy();
+        }
+        
+        loyaltyCardChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: data.CardTypeData.map(c => c.CardTypeName),
+                datasets: [{
+                    data: data.CardTypeData.map(c => c.CompletedCount),
+                    backgroundColor: data.CardTypeData.map(c => c.Color),
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+
+    function renderOperationTypeChart(data) {
+        const ctx = document.getElementById('operationTypeChart').getContext('2d');
+        
+        if (operationTypeChart) {
+            operationTypeChart.destroy();
+        }
+        
+        operationTypeChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: data.map(d => d.OperationType),
+                datasets: [{
+                    data: data.map(d => d.Count),
+                    backgroundColor: ['#3498db', '#e74c3c', '#f39c12', '#27ae60'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+
+    function renderMemberGrowthStats(data) {
+        const html = `
+            <div class="stat-item">
+                <div class="stat-number">${data.TotalMembers.toLocaleString()}</div>
+                <div class="stat-label">總會員數</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">${data.MonthlyNewMembers.toLocaleString()}</div>
+                <div class="stat-label">本月新增</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">${data.GrowthRate.toFixed(1)}%</div>
+                <div class="stat-label">成長率</div>
+            </div>
+        `;
+        $('#memberGrowthStats').html(html);
+    }
+
+    function renderPointUsageStats(data) {
+        const html = `
+            <div class="stat-item">
+                <div class="stat-number">${data.TotalPointsIssued.toLocaleString()}</div>
+                <div class="stat-label">總發放點數</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">${data.TotalPointsUsed.toLocaleString()}</div>
+                <div class="stat-label">總使用點數</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">${data.CurrentTotalPoints.toLocaleString()}</div>
+                <div class="stat-label">當前總點數</div>
+            </div>
+        `;
+        $('#pointUsageStats').html(html);
+    }
+
+    function renderLoyaltyCardStats(data) {
+        const html = `
+            <div class="stat-item">
+                <div class="stat-number">${data.TotalCardsIssued.toLocaleString()}</div>
+                <div class="stat-label">總發放卡片</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">${data.TotalCardsCompleted.toLocaleString()}</div>
+                <div class="stat-label">已完成卡片</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">${data.CompletionRate.toFixed(1)}%</div>
+                <div class="stat-label">完成率</div>
+            </div>
+        `;
+        $('#loyaltyCardStats').html(html);
+    }
+
+    function renderOperationTypeStats(data) {
+        const html = data.map(stat => `
+            <div class="stat-item">
+                <div class="stat-number">${stat.Count.toLocaleString()}</div>
+                <div class="stat-label">${stat.OperationType}次數</div>
+            </div>
+        `).join('');
+        $('#operationTypeStats').html(html);
+    }
+
+    function showError(elementId, message) {
+        $(`#${elementId}`).text(message).show();
+    }
+
+    function exportToExcel() {
+        const startDate = $('#startDate').val();
+        const endDate = $('#endDate').val();
+        
+        // TODO: 實作Excel導出功能
+        alert('Excel導出功能即將推出！');
+    }
+</script>
+}

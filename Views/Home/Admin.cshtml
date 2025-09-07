@@ -193,8 +193,16 @@
         <div class="stat-label">已完成集點卡</div>
     </div>
     <div class="stat-card revenue">
-        <div class="stat-number" id="monthlyRevenue">載入中...</div>
-        <div class="stat-label">本月營收估算</div>
+        <div class="stat-number" id="activeMembers">載入中...</div>
+        <div class="stat-label">本月活躍會員</div>
+    </div>
+    <div class="stat-card" style="border-top-color: #9b59b6;">
+        <div class="stat-number" id="newMembers">載入中...</div>
+        <div class="stat-label">本月新增會員</div>
+    </div>
+    <div class="stat-card" style="border-top-color: #1abc9c;">
+        <div class="stat-number" id="averagePoints">載入中...</div>
+        <div class="stat-label">平均會員點數</div>
     </div>
 </div>
 
@@ -348,23 +356,28 @@
         $.get('/Home/GetMemberStats')
             .done(function(response) {
                 if (response.success && response.data) {
-                    $('#totalMembers').text(response.data.totalMembers);
-                    $('#totalPoints').text(response.data.totalPoints);
-                    $('#completedCards').text(response.data.completedCards);
-                    $('#monthlyRevenue').text('$' + response.data.monthlyRevenue.toLocaleString());
+                    $('#totalMembers').text(response.data.totalMembers.toLocaleString());
+                    $('#totalPoints').text(response.data.totalPoints.toLocaleString());
+                    $('#completedCards').text(response.data.completedCards.toLocaleString());
+                    $('#activeMembers').text(response.data.activeMembers.toLocaleString());
+                    $('#newMembers').text(response.data.newMembers.toLocaleString());
+                    $('#averagePoints').text(response.data.averagePoints.toFixed(1));
                 } else {
-                    $('#totalMembers').text('N/A');
-                    $('#totalPoints').text('N/A');
-                    $('#completedCards').text('N/A');
-                    $('#monthlyRevenue').text('N/A');
+                    setAllStatsToNA();
                 }
             })
             .fail(function() {
-                $('#totalMembers').text('N/A');
-                $('#totalPoints').text('N/A');
-                $('#completedCards').text('N/A');
-                $('#monthlyRevenue').text('N/A');
+                setAllStatsToNA();
             });
+    }
+
+    function setAllStatsToNA() {
+        $('#totalMembers').text('N/A');
+        $('#totalPoints').text('N/A');
+        $('#completedCards').text('N/A');
+        $('#activeMembers').text('N/A');
+        $('#newMembers').text('N/A');
+        $('#averagePoints').text('N/A');
     }
 
     function loadMemberList() {
