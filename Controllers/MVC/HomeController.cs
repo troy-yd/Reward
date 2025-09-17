@@ -32,6 +32,12 @@ namespace Reward.Controllers.MVC
             return View();
         }
 
+        // 銷售管理頁面
+        public IActionResult Sales()
+        {
+            return View();
+        }
+
         public IActionResult ReasonTemplateManagement()
         {
             return View();

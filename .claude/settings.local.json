@@ -11,7 +11,8 @@
       "Read(/D:\\Visual Studio 2017\\Reward\\Repositories\\Implementations/**)",
       "Read(/D:\\Visual Studio 2017\\Reward\\Views\\Home/**)",
       "Bash(dotnet build:*)",
-      "Bash(sqlcmd:*)"
+      "Bash(sqlcmd:*)",
+      "Bash(timeout:*)"
     ],
     "deny": [],
     "ask": []

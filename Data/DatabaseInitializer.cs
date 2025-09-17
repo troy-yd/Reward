@@ -151,6 +151,57 @@ namespace Reward.Data
                     CreatedBy NVARCHAR(100) NULL
                 )";
 
+            // 建立商品表
+            var createProductsTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Products' AND xtype='U')
+                CREATE TABLE Products (
+                    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+                    Name NVARCHAR(100) NOT NULL,
+                    Description NVARCHAR(500) NULL,
+                    Price DECIMAL(10,2) NOT NULL,
+                    Category NVARCHAR(50) NOT NULL DEFAULT 'food',
+                    FixedPoints INT NULL,
+                    IsActive BIT NOT NULL DEFAULT 1,
+                    ProductEmoji NVARCHAR(10) NULL,
+                    SortOrder INT NOT NULL DEFAULT 0,
+                    CreateTime DATETIME2 NOT NULL DEFAULT GETDATE(),
+                    UpdateTime DATETIME2 NOT NULL DEFAULT GETDATE(),
+                    CreatedBy NVARCHAR(50) NOT NULL DEFAULT 'System',
+                    UpdatedBy NVARCHAR(50) NOT NULL DEFAULT 'System'
+                )";
+
+            // 建立銷售記錄表
+            var createSalesTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Sales' AND xtype='U')
+                CREATE TABLE Sales (
+                    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+                    MemberId INT NULL,
+                    TotalAmount DECIMAL(10,2) NOT NULL,
+                    PointsEarned INT NOT NULL DEFAULT 0,
+                    PaymentMethod NVARCHAR(50) NOT NULL DEFAULT 'cash',
+                    SaleDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+                    Notes NVARCHAR(100) NULL,
+                    CreateTime DATETIME2 NOT NULL DEFAULT GETDATE(),
+                    CreatedBy NVARCHAR(50) NOT NULL DEFAULT 'System',
+                    FOREIGN KEY (MemberId) REFERENCES Members(Id)
+                )";
+
+            // 建立銷售明細表
+            var createSaleItemsTable = @"
+                IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='SaleItems' AND xtype='U')
+                CREATE TABLE SaleItems (
+                    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+                    SaleId UNIQUEIDENTIFIER NOT NULL,
+                    ProductId UNIQUEIDENTIFIER NOT NULL,
+                    ProductName NVARCHAR(100) NOT NULL,
+                    UnitPrice DECIMAL(10,2) NOT NULL,
+                    Quantity INT NOT NULL,
+                    SubTotal DECIMAL(10,2) NOT NULL,
+                    ItemPoints INT NULL,
+                    FOREIGN KEY (SaleId) REFERENCES Sales(Id),
+                    FOREIGN KEY (ProductId) REFERENCES Products(Id)
+                )";
+
             await connection.ExecuteAsync(createMembersTable);
             await connection.ExecuteAsync(createPointCardsTable);
             await connection.ExecuteAsync(createMemberCardProgressTable);
@@ -160,6 +211,9 @@ namespace Reward.Data
             await connection.ExecuteAsync(createApiKeysTable);
             await connection.ExecuteAsync(createAuditLogsTable);
             await connection.ExecuteAsync(createPointReasonTemplatesTable);
+            await connection.ExecuteAsync(createProductsTable);
+            await connection.ExecuteAsync(createSalesTable);
+            await connection.ExecuteAsync(createSaleItemsTable);
 
             // 補齊既有資料表缺少的欄位（相容舊版資料庫結構）
             var alterMemberCardProgressColumns = @"
@@ -314,6 +368,31 @@ namespace Reward.Data
                     ('補償點數', 3, 3, 'system')";
 
             await connection.ExecuteAsync(insertPointReasonTemplates);
+
+            // 插入測試商品資料
+            var insertProducts = @"
+                IF NOT EXISTS (SELECT 1 FROM Products)
+                INSERT INTO Products (Id, Name, Description, Price, Category, FixedPoints, ProductEmoji, SortOrder)
+                VALUES 
+                    -- 主餐類 (有固定點數)
+                    (NEWID(), '經典便當', '招牌便當套餐', 120.00, 'food', 12, '🍱', 1),
+                    (NEWID(), '燒肉定食', '日式燒肉套餐', 180.00, 'food', 18, '🥩', 2),
+                    (NEWID(), '海鮮炒飯', '新鮮海鮮炒飯', 150.00, 'food', NULL, '🍤', 3),
+                    
+                    -- 飲料類 (部分有固定點數)
+                    (NEWID(), '珍珠奶茶', '經典珍珠奶茶', 60.00, 'drink', 6, '🧋', 4),
+                    (NEWID(), '鮮榨果汁', '當季新鮮果汁', 80.00, 'drink', NULL, '🍊', 5),
+                    (NEWID(), '精品咖啡', '現磨精品咖啡', 50.00, 'drink', 5, '☕', 6),
+                    
+                    -- 甜點類 (部分有固定點數)
+                    (NEWID(), '經典蛋糕', '招牌蛋糕', 100.00, 'snack', NULL, '🍰', 7),
+                    (NEWID(), '法式馬卡龍', '精緻馬卡龍', 90.00, 'snack', 9, '🍪', 8),
+                    
+                    -- 套餐類 (有固定點數加贈)
+                    (NEWID(), '超值套餐A', '便當+飲料+湯', 200.00, 'combo', 25, '🎯', 9),
+                    (NEWID(), '家庭套餐', '適合3-4人分享', 350.00, 'combo', 40, '👨‍👩‍👧‍👦', 10)";
+
+            await connection.ExecuteAsync(insertProducts);
         }
     }
 }

@@ -202,5 +202,69 @@
         "StatusCode": 200
       }
     ]
+  },
+  {
+    "ContainingType": "Reward.Controllers.MVC.SalesController",
+    "Method": "CalculatePoints",
+    "RelativePath": "Sales/calculate-points",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "cartItems",
+        "Type": "System.Collections.Generic.List\u00601[[Reward.Models.DTOs.CartItemDto, Reward, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Reward.Controllers.MVC.SalesController",
+    "Method": "Checkout",
+    "RelativePath": "Sales/checkout",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Reward.Models.DTOs.CheckoutRequestDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Reward.Controllers.MVC.SalesController",
+    "Method": "GetProducts",
+    "RelativePath": "Sales/products",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "category",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Reward.Controllers.MVC.SalesController",
+    "Method": "SearchMember",
+    "RelativePath": "Sales/search-member",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "identifier",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
   }
 ]

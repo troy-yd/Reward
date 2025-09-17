@@ -38,12 +38,16 @@ builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<IPointTransactionRepository, PointTransactionRepository>();
 builder.Services.AddScoped<ILoyaltyCardRepository, LoyaltyCardRepository>();
 builder.Services.AddScoped<IPointReasonTemplateRepository, PointReasonTemplateRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<ISalesRepository, SalesRepository>();
 
 // 業務邏輯服務
 builder.Services.AddScoped<IMemberService, MemberService>();
 builder.Services.AddScoped<ILoyaltyCardService, LoyaltyCardService>();
 builder.Services.AddScoped<IPointReasonTemplateService, PointReasonTemplateService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<ISalesService, SalesService>();
 
 // AutoMapper
 builder.Services.AddAutoMapper(typeof(MappingProfile));
@@ -105,22 +109,22 @@ var app = builder.Build();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
 Console.WriteLine($"正在測試資料庫連線: {connectionString}");
 
-var connectionTest = await Reward.TestConnection.TestDatabaseConnection(connectionString);
-if (connectionTest)
-{
-    // 初始化資料庫
-    using (var scope = app.Services.CreateScope())
-    {
-        var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
-        var dbInitializer = new DatabaseInitializer(configuration.GetConnectionString("DefaultConnection")!);
-        await dbInitializer.InitializeAsync();
-        await dbInitializer.SeedTestDataAsync();
-    }
-}
-else
-{
-    Console.WriteLine("資料庫連線失敗，將在沒有資料庫的情況下啟動應用程式");
-}
+//var connectionTest = await Reward.TestConnection.TestDatabaseConnection(connectionString);
+//if (connectionTest)
+//{
+//    // 初始化資料庫
+//    using (var scope = app.Services.CreateScope())
+//    {
+//        var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+//        var dbInitializer = new DatabaseInitializer(configuration.GetConnectionString("DefaultConnection")!);
+//        await dbInitializer.InitializeAsync();
+//        await dbInitializer.SeedTestDataAsync();
+//    }
+//}
+//else
+//{
+//    Console.WriteLine("資料庫連線失敗，將在沒有資料庫的情況下啟動應用程式");
+//}
 
 // 配置管線
 if (app.Environment.IsDevelopment())
