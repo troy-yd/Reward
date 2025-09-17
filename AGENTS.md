@@ -12,7 +12,7 @@
 ## 建置、測試與開發指令
 - 還原工具：`dotnet tool restore` — 還原本機 .NET 工具。
 - 還原/建置：`dotnet restore && dotnet build Reward.sln` — 取得套件並編譯方案。
-- 開發執行：`dotnet run --project Reward.csproj` — 啟動站台；MVC `~/Home/POS`，Swagger `~/swagger`。
+- 開發執行：`dotnet run --project Reward.csproj` — 啟動站台；MVC POS銷售 `~/Home/POS`、點數作業 `~/Home/Points`，Swagger `~/swagger`。
 - 監看模式：`dotnet watch --project Reward.csproj` — 檔案變更自動重新載入。
 
 ## 程式風格與命名規範
@@ -30,7 +30,7 @@
 ## Commit 與 Pull Request 指南
 - Commit 使用祈使句與清楚範圍（例：`Add MemberService validation`），必要時參照 issue（如 `#123`）。
 - PR 需包含：摘要、動機、UI 變更截圖、API 變更的 Swagger 範例或描述。
-- 提交前檢查：建置通過、可手動存取 `~/Home/POS` 與 `~/swagger`、設定變更已說明。
+- 提交前檢查：建置通過、可手動存取 `~/Home/POS`（銷售）、`~/Home/Points`（點數）與 `~/swagger`、設定變更已說明。
 
 ## 安全與設定提示
 - 勿提交機密。請以 User Secrets 或環境變數保存 `JwtSettings:*`、API Key 與連線字串。

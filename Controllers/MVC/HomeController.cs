@@ -22,7 +22,7 @@ namespace Reward.Controllers.MVC
             return View();
         }
 
-        public IActionResult POS()
+        public IActionResult Points()
         {
             return View();
         }
@@ -32,8 +32,8 @@ namespace Reward.Controllers.MVC
             return View();
         }
 
-        // 銷售管理頁面
-        public IActionResult Sales()
+        // POS銷售頁面
+        public IActionResult POS()
         {
             return View();
         }
