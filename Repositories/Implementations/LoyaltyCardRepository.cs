@@ -537,6 +537,79 @@ namespace Reward.Repositories.Implementations
             return await connection.QuerySingleAsync<int>(sql, new { Id = id });
         }
 
+        // 獲取單個集點卡的蓋章記錄
+        public async Task<List<LoyaltyCardStamp>> GetStampRecordsAsync(int memberCardProgressId)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            try
+            {
+                var sql = @"
+                    SELECT * FROM LoyaltyCardStamps
+                    WHERE MemberCardProgressId = @MemberCardProgressId
+                    ORDER BY StampIndex";
+
+                var result = await connection.QueryAsync<LoyaltyCardStamp>(sql, new { MemberCardProgressId = memberCardProgressId });
+                return result.ToList();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetStampRecordsAsync 錯誤: {ex.Message}");
+                throw;
+            }
+        }
+
+        // 高效能批次查詢：一次獲取集點卡和蓋章日期
+        public async Task<List<MemberCardProgress>> GetMemberCardsWithStampDatesAsync(int memberId)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            try
+            {
+                var sql = @"
+                    SELECT mcp.*, pc.*,
+                           lcs.StampIndex, lcs.StampedAt
+                    FROM MemberCardProgress mcp
+                    LEFT JOIN PointCards pc ON mcp.PointCardId = pc.Id
+                    LEFT JOIN LoyaltyCardStamps lcs ON mcp.Id = lcs.MemberCardProgressId
+                    WHERE mcp.MemberId = @MemberId
+                    ORDER BY mcp.Id, lcs.StampIndex";
+
+                var cardDictionary = new Dictionary<int, MemberCardProgress>();
+
+                await connection.QueryAsync<MemberCardProgress, PointCard, LoyaltyCardStamp, MemberCardProgress>(
+                    sql,
+                    (memberCard, pointCard, stampRecord) =>
+                    {
+                        if (!cardDictionary.TryGetValue(memberCard.Id, out var existingCard))
+                        {
+                            memberCard.PointCard = pointCard;
+                            memberCard.StampRecords = new List<LoyaltyCardStamp>();
+                            cardDictionary[memberCard.Id] = memberCard;
+                            existingCard = memberCard;
+                        }
+
+                        if (stampRecord != null)
+                        {
+                            existingCard.StampRecords.Add(stampRecord);
+                        }
+
+                        return existingCard;
+                    },
+                    new { MemberId = memberId },
+                    splitOn: "Id,StampIndex");
+
+                return cardDictionary.Values.ToList();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"GetMemberCardsWithStampDatesAsync 錯誤: {ex.Message}");
+                throw;
+            }
+        }
+
         // 統計相關方法實作
         public async Task<int> GetTotalCompletedCardsAsync()
         {

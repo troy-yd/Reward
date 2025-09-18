@@ -17,13 +17,14 @@ namespace Reward.Services.Implementations
 
         public async Task<List<LoyaltyCardDto>> GetMemberCardsAsync(int memberId)
         {
-            var memberCards = await _loyaltyCardRepository.GetMemberCardsAsync(memberId);
+            // 使用高效能批次查詢，一次獲取集點卡和蓋章日期
+            var memberCards = await _loyaltyCardRepository.GetMemberCardsWithStampDatesAsync(memberId);
             var loyaltyCards = new List<LoyaltyCardDto>();
 
             foreach (var memberCard in memberCards)
             {
                 var stamps = JsonConvert.DeserializeObject<List<int>>(memberCard.StampData ?? "[]") ?? new List<int>();
-                var dates = GenerateStampDates(stamps, memberCard.CreatedAt);
+                var dates = GenerateStampDatesFromRecords(stamps, memberCard.StampRecords);
 
                 var loyaltyCard = new LoyaltyCardDto
                 {
@@ -52,8 +53,11 @@ namespace Reward.Services.Implementations
             var memberCard = await _loyaltyCardRepository.GetMemberCardAsync(memberCardProgressId);
             if (memberCard == null) return null;
 
+            // 獲取真實的蓋章記錄
+            var stampRecords = await _loyaltyCardRepository.GetStampRecordsAsync(memberCardProgressId);
+
             var stamps = JsonConvert.DeserializeObject<List<int>>(memberCard.StampData ?? "[]") ?? new List<int>();
-            var dates = GenerateStampDates(stamps, memberCard.CreatedAt);
+            var dates = GenerateStampDatesFromRecords(stamps, stampRecords);
 
             return new LoyaltyCardDto
             {
@@ -87,7 +91,8 @@ namespace Reward.Services.Implementations
                 memberId, pointCardId, expiryDate, null, theme); // CustomName 設為 null，使用 PointCard 名稱
 
             var stamps = JsonConvert.DeserializeObject<List<int>>(memberCard.StampData ?? "[]") ?? new List<int>();
-            var dates = GenerateStampDates(stamps, memberCard.CreatedAt);
+            // 新建立的集點卡沒有蓋章記錄，所以日期都是空的
+            var dates = GenerateStampDatesFromRecords(stamps, new List<LoyaltyCardStamp>());
 
             return new LoyaltyCardDto
             {
@@ -134,7 +139,8 @@ namespace Reward.Services.Implementations
                 memberId, pointCardId, expiryDate, request.CardName, request.Theme);
 
             var stamps = JsonConvert.DeserializeObject<List<int>>(memberCard.StampData ?? "[]") ?? new List<int>();
-            var dates = GenerateStampDates(stamps, memberCard.CreatedAt);
+            // 新建立的集點卡沒有蓋章記錄，所以日期都是空的
+            var dates = GenerateStampDatesFromRecords(stamps, new List<LoyaltyCardStamp>());
 
             return new LoyaltyCardDto
             {
@@ -427,17 +433,25 @@ namespace Reward.Services.Implementations
             };
         }
 
-        private List<string> GenerateStampDates(List<int> stamps, DateTime createdAt)
+        private List<string> GenerateStampDatesFromRecords(List<int> stamps, List<LoyaltyCardStamp>? stampRecords)
         {
             var dates = new List<string>();
-            var currentDate = createdAt;
 
-            foreach (var stamp in stamps)
+            for (int i = 0; i < stamps.Count; i++)
             {
-                if (stamp == 1)
+                if (stamps[i] == 1)
                 {
-                    dates.Add(currentDate.ToString("MM/dd"));
-                    currentDate = currentDate.AddDays(Random.Shared.Next(1, 4)); // 模擬間隔1-3天
+                    // 從真實的蓋章記錄中查找對應的日期
+                    var stampRecord = stampRecords?.FirstOrDefault(sr => sr.StampIndex == i);
+                    if (stampRecord != null)
+                    {
+                        dates.Add(stampRecord.StampedAt.ToString("MM/dd HH:mm"));
+                    }
+                    else
+                    {
+                        // 如果找不到記錄，顯示空字串（這種情況不應該發生）
+                        dates.Add("");
+                    }
                 }
                 else
                 {

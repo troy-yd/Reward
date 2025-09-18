@@ -19,5 +19,6 @@ namespace Reward.Models.Entities
         // 導航屬性
         public Member? Member { get; set; }
         public PointCard? PointCard { get; set; }
+        public List<LoyaltyCardStamp>? StampRecords { get; set; }
     }
 }

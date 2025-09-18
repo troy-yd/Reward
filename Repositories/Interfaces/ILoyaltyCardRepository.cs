@@ -8,6 +8,8 @@ namespace Reward.Repositories.Interfaces
         // 原有的集點卡進度相關方法
         Task<List<MemberCardProgress>> GetMemberCardsAsync(int memberId);
         Task<MemberCardProgress?> GetMemberCardAsync(int memberCardProgressId);
+        Task<List<MemberCardProgress>> GetMemberCardsWithStampDatesAsync(int memberId);
+        Task<List<LoyaltyCardStamp>> GetStampRecordsAsync(int memberCardProgressId);
         Task<MemberCardProgress> CreateMemberCardAsync(int memberId, int pointCardId, DateTime? expiryDate, string customName, string theme = "theme-1");
         Task<bool> StampCardAsync(int memberCardProgressId, int stampCount, string operatorName);
         Task<bool> UpdateThemeAsync(int memberCardProgressId, string theme);

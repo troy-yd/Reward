@@ -839,6 +839,7 @@
             opacity: .9;
         }
 
+
         @@keyframes pulse {
             0% { transform: scale(1); }
             50% { transform: scale(1.05); }
@@ -1209,8 +1210,8 @@
             <!-- Tab 切換區 -->
             <div class="tab-container">
                 <div class="tab-buttons">
-                    <button class="tab-btn active" onclick="switchTab('points')">📊 累積點數操作</button>
-                    <button class="tab-btn" onclick="switchTab('cards')">🎫 精美集點卡操作</button>
+                    <button class="tab-btn active" onclick="switchTab('points')">📊 累積點數</button>
+                    <button class="tab-btn" onclick="switchTab('cards')">🎫 集點卡</button>
                 </div>
 
                 <div class="tab-content">
@@ -1772,7 +1773,7 @@
                 const cardItem = $(`
                     <div class="loyalty-card" data-card-id="${card.Id}">
                         <div class="card-hero">
-                            <div class="card-hero-bg ${card.Theme}" style="background-color: ${card.CardColor}"></div>
+                            <div class="card-hero-bg ${card.Theme}" style="background-color: ${card.CardColor} !important"></div>
                             <div class="card-overlay"></div>
                             <div class="card-badge"><i class="${card.IconClass}"></i> 集點卡</div>
                             <div class="card-title">${card.Name}</div>
@@ -1817,7 +1818,7 @@
             const detailHtml = `
                 <div class="big-loyalty-card">
                     <div class="big-card-hero">
-                        <div id="bigCardBg" class="big-card-hero-bg ${card.Theme}" style="background-color: ${card.CardColor}"></div>
+                        <div id="bigCardBg" class="big-card-hero-bg ${card.Theme}" style="background-color: ${card.CardColor} !important"></div>
                         <div class="big-card-overlay"></div>
                         <div class="big-card-badge"><i class="${card.IconClass}"></i> 集點卡</div>
                         <div class="big-card-title">${card.Name}</div>
@@ -1895,6 +1896,7 @@
         function handleStampClick(stampIndex, isFilled) {
             if (!selectedCard || selectedCard.Progress >= selectedCard.Total) {
                 showAlert('集點卡已完成或未選擇', 'danger');
+                shakeStamp(stampIndex);
                 return;
             }
 
@@ -1908,7 +1910,21 @@
                     addSingleStamp();
                 } else {
                     showAlert('請按順序蓋章', 'danger');
+                    shakeStamp(stampIndex);
                 }
+            }
+        }
+
+        // 搖動效果函數 - 使用簡單的視覺反饋
+        function shakeStamp(stampIndex) {
+            const stampElements = document.querySelectorAll('.stamp-grid .stamp');
+            if (stampElements[stampIndex]) {
+                const stamp = stampElements[stampIndex];
+                // 簡單的縮放效果作為反饋
+                stamp.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    stamp.style.transform = '';
+                }, 150);
             }
         }
 

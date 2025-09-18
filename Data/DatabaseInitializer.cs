@@ -280,7 +280,7 @@ namespace Reward.Data
             // 插入集點卡設定
             var insertPointCards = @"
                 INSERT INTO PointCards (CardName, RequiredPoints, RewardDescription, ExpiryDays)
-                VALUES 
+                VALUES
                     ('便當買十送一', 10, '免費便當一份', 30),
                     ('飲料集點優惠', 5, '飲料半價優惠', NULL),
                     ('甜品特惠卡', 8, '免費甜品一份', 60),
