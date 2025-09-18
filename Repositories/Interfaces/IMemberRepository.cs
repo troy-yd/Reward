@@ -9,6 +9,7 @@ namespace Reward.Repositories.Interfaces
         Task<Member?> GetByPhoneAsync(string phone);
         Task<Member?> GetByMemberCodeAsync(string memberCode);
         Task<Member?> GetByIdentifierAsync(string identifier); // 電話或會員代碼
+        Task<List<Member>> SearchMembersAsync(string keyword);
         Task<PaginatedResponse<Member>> GetMembersAsync(MemberSearchDto searchDto);
         Task<int> CreateAsync(Member member);
         Task<bool> UpdateAsync(Member member);

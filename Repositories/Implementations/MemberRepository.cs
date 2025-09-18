@@ -43,6 +43,132 @@ namespace Reward.Repositories.Implementations
             return await connection.QueryFirstOrDefaultAsync<Member>(sql, new { Identifier = identifier });
         }
 
+        public async Task<List<Member>> SearchMembersAsync(string keyword)
+        {
+            using var connection = new SqlConnection(_connectionString);
+
+            // 根據輸入類型決定搜尋策略
+            var searchStrategy = DetermineSearchStrategy(keyword);
+            var sql = BuildSearchQuery(searchStrategy);
+
+            var members = await connection.QueryAsync<Member>(sql, new { Keyword = keyword });
+            return members.ToList();
+        }
+
+        private SearchStrategy DetermineSearchStrategy(string keyword)
+        {
+            var trimmedKeyword = keyword.Trim();
+
+            // 會員代碼格式
+            if (trimmedKeyword.StartsWith("A", StringComparison.OrdinalIgnoreCase))
+            {
+                return SearchStrategy.MemberCode;
+            }
+
+            // 純數字（電話號碼）
+            if (IsAllDigits(trimmedKeyword))
+            {
+                return SearchStrategy.Phone;
+            }
+
+            // 包含中文字元（姓名優先）
+            if (ContainsChinese(trimmedKeyword))
+            {
+                return SearchStrategy.NamePrimary;
+            }
+
+            // 英文或混合內容
+            return SearchStrategy.General;
+        }
+
+        private string BuildSearchQuery(SearchStrategy strategy)
+        {
+            var baseQuery = @"
+                SELECT TOP 20 * FROM Members
+                WHERE Status = 1";
+
+            return strategy switch
+            {
+                SearchStrategy.MemberCode => baseQuery + @"
+                    AND MemberCode LIKE @Keyword + '%'
+                    ORDER BY
+                        CASE WHEN MemberCode = @Keyword THEN 1 ELSE 2 END,
+                        MemberCode",
+
+                SearchStrategy.Phone => baseQuery + @"
+                    AND Phone LIKE '%' + @Keyword + '%'
+                    ORDER BY
+                        CASE
+                            WHEN Phone = @Keyword THEN 1
+                            WHEN Phone LIKE @Keyword + '%' THEN 2
+                            WHEN Phone LIKE '%' + @Keyword THEN 3
+                            ELSE 4
+                        END,
+                        CreatedAt DESC",
+
+                SearchStrategy.NamePrimary => baseQuery + @"
+                    AND (
+                        Name LIKE '%' + @Keyword + '%'
+                        OR Phone LIKE '%' + @Keyword + '%'
+                        OR MemberCode = @Keyword
+                    )
+                    ORDER BY
+                        CASE
+                            WHEN Name = @Keyword THEN 1
+                            WHEN Name LIKE @Keyword + '%' THEN 2
+                            WHEN Name LIKE '%' + @Keyword + '%' THEN 3
+                            WHEN MemberCode = @Keyword THEN 4
+                            WHEN Phone = @Keyword THEN 5
+                            ELSE 6
+                        END,
+                        CreatedAt DESC",
+
+                SearchStrategy.General => baseQuery + @"
+                    AND (
+                        Phone LIKE '%' + @Keyword + '%'
+                        OR Name LIKE '%' + @Keyword + '%'
+                        OR MemberCode LIKE '%' + @Keyword + '%'
+                    )
+                    ORDER BY
+                        CASE
+                            WHEN MemberCode = @Keyword THEN 1
+                            WHEN Phone = @Keyword THEN 2
+                            WHEN Name = @Keyword THEN 3
+                            WHEN Phone LIKE @Keyword + '%' THEN 4
+                            WHEN Name LIKE @Keyword + '%' THEN 5
+                            WHEN MemberCode LIKE @Keyword + '%' THEN 6
+                            ELSE 7
+                        END,
+                        CreatedAt DESC",
+
+                _ => baseQuery + @"
+                    AND (
+                        Phone LIKE '%' + @Keyword + '%'
+                        OR Name LIKE '%' + @Keyword + '%'
+                        OR MemberCode = @Keyword
+                    )
+                    ORDER BY CreatedAt DESC"
+            };
+        }
+
+        private bool IsAllDigits(string input)
+        {
+            return !string.IsNullOrEmpty(input) && input.All(char.IsDigit);
+        }
+
+        private bool ContainsChinese(string input)
+        {
+            return !string.IsNullOrEmpty(input) && input.Any(c => c >= 0x4e00 && c <= 0x9fff);
+        }
+
+        private enum SearchStrategy
+        {
+            MemberCode,
+            Phone,
+            NamePrimary,
+            General
+        }
+
         public async Task<PaginatedResponse<Member>> GetMembersAsync(MemberSearchDto searchDto)
         {
             using var connection = new SqlConnection(_connectionString);

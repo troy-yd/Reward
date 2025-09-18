@@ -12,6 +12,7 @@ namespace Reward.Repositories.Interfaces
         Task<bool> StampCardAsync(int memberCardProgressId, int stampCount, string operatorName);
         Task<bool> UpdateThemeAsync(int memberCardProgressId, string theme);
         Task<bool> CompleteCardAsync(int memberCardProgressId, string operatorName);
+        Task<bool> ResetCardProgressAsync(int memberCardProgressId, int newProgress, string operatorName);
         Task<bool> DeleteMemberCardAsync(int memberCardProgressId);
         Task<List<PointCard>> GetAvailableCardTypesAsync();
 

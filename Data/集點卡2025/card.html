@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+   <meta name="viewport" content="initial-scale=1, maximum-scale=1">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+   <meta name="viewport" content="width=device-width,initial-scale=1">
+   <meta name="format-detection" content="telephone=no">
+   <meta property="og:title" content="集點卡">
+   <meta property="og:site_name" content="集點卡">
+   <meta property="og:image" content="images/logo/yd.jpg">
+   <meta property="og:image:type" content="image/jpeg">
+   <meta property="og:description" content="集點卡">
+   <meta property="og:url" content="">
+   <meta name="keywords" content="集點卡">
+   <meta name="description" content="集點卡">
+  <!-- site css -->
+   <link rel="stylesheet" href="css/card_style.css" />
+  <title>5點集點卡</title>
+  
+</head>
+<body>
+  <form class="card" id="stampCard">
+    <div class="card-inner">
+      <div class="brand">
+        <div class="logo">集</div>
+        <h1><span class="shop-name">喫茶好喝你會不會</span></h1>
+      </div>
+
+      <div class="rule-head">
+        <div class="rule-title">滿五點贈好禮集點卡</div>
+        <div class="rule-expire" id="expireTop">本卡有效期限剩餘 － 天</div>
+      </div>
+
+      <div class="reward rules">
+        <details id="rulesDetails">
+          <summary>規則說明</summary>
+          <ul>
+            <li>滿 <strong>$100</strong> 得 <strong>5點</strong>（單筆計算）。</li>
+            <li>集滿 <strong>5 點</strong> 才可兌換。</li>
+            <li>規則摘要：單筆消費滿 $100 得 1 點；不得併用其他優惠。集滿10點請於有效期限內至櫃台兌換。遺失或毀損恕不補發。</li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="grid" id="grid">
+        <!-- 10 stamps (date will auto-fill) -->
+        <div class="stamp"><input id="s1" type="checkbox" aria-labelledby="l1"><label id="l1" for="s1" data-num="1" data-date=""><span class="sr-only">第1點</span></label></div>
+        <div class="stamp"><input id="s2" type="checkbox" aria-labelledby="l2"><label id="l2" for="s2" data-num="2" data-date=""><span class="sr-only">第2點</span></label></div>
+        <div class="stamp"><input id="s3" type="checkbox" aria-labelledby="l3"><label id="l3" for="s3" data-num="3" data-date=""><span class="sr-only">第3點</span></label></div>
+        <div class="stamp"><input id="s4" type="checkbox" aria-labelledby="l4"><label id="l4" for="s4" data-num="4" data-date=""><span class="sr-only">第4點</span></label></div>
+        <div class="stamp last"><input id="s5" type="checkbox" aria-labelledby="l5"><label id="l5" for="s5" data-num="5" data-date=""><span class="sr-only">第5點</span></label></div>
+      
+
+      </div>
+
+      <div class="meta">
+        <div class="field">
+          <div class="duo">
+            <div class="mini">
+              <span class="sublabel">會員姓名</span>
+              <div class="line" contenteditable="true" aria-label="填寫姓名" data-field="name">王小明</div>
+            </div>
+            <div class="mini">
+              <span class="sublabel">會員編號或手機</span>
+              <div class="line" contenteditable="true" aria-label="填寫會員編號或手機" data-field="id">A123456789</div>
+            </div>
+          </div>
+        </div>
+        <div class="field"><label>有效期限（YYYY-MM-DD ）</label><div class="line" contenteditable="true" aria-label="填寫期限" data-field="expire">2025-12-31</div></div>
+        <div class="field">
+          <label>已消費金額（元）</label>
+          <div class="line" contenteditable="true" aria-label="填寫已消費金額" data-field="spent">370</div>
+          <div class="hint" id="remainderNote">還差 30 元可拿到第 4 點。</div>
+        </div>
+        <div class="qr" title="放品牌QR或序號"></div>
+      </div>
+
+
+      <div class="actions">
+        <span class="progress" id="progressText" aria-live="polite">已集 3 / 5</span>
+        <div style="margin-left:auto; display:flex; gap:8px">
+          <button type="reset" class="btn" id="resetBtn">清空蓋章</button>
+          <button type="button" class="btn success" id="redeemBtn" disabled title="集滿5點才可兌換">立即兌換</button>
+          <button type="button" class="btn primary" onclick="window.print()">列印此卡</button>
+        </div>
+      </div>
+
+
+
+      <div id="liveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </form>
+  <!-- jQuery -->
+   <script src="js/jquery-3.7.1.min.js"></script>
+      <script src="js/custom_5.js"></script>
+
+</body>
+</html>

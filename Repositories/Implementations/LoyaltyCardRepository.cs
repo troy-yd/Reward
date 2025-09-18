@@ -291,7 +291,7 @@ namespace Reward.Repositories.Implementations
             {
                 // 標記卡片完成並記錄兌換
                 await connection.ExecuteAsync(
-                    @"UPDATE MemberCardProgress 
+                    @"UPDATE MemberCardProgress
                       SET IsCompleted = 1, CompletedAt = GETDATE(), UpdatedAt = GETDATE()
                       WHERE Id = @Id",
                     new { Id = memberCardProgressId },
@@ -304,6 +304,89 @@ namespace Reward.Repositories.Implementations
             {
                 await transaction.RollbackAsync();
                 Console.WriteLine($"CompleteCardAsync 錯誤: {ex.Message}");
+                throw;
+            }
+        }
+
+        public async Task<bool> ResetCardProgressAsync(int memberCardProgressId, int newProgress, string operatorName)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+            using var transaction = connection.BeginTransaction();
+
+            try
+            {
+                // 獲取當前集點卡進度
+                var memberCard = await connection.QueryFirstOrDefaultAsync<MemberCardProgress>(
+                    "SELECT * FROM MemberCardProgress WHERE Id = @Id",
+                    new { Id = memberCardProgressId },
+                    transaction);
+
+                if (memberCard == null)
+                {
+                    transaction.Rollback();
+                    return false;
+                }
+
+                // 解析印章資料並重設到指定進度
+                var stamps = JsonConvert.DeserializeObject<List<int>>(memberCard.StampData ?? "[]") ?? new List<int>();
+
+                // 重設印章資料：保留前 newProgress 個印章，其餘設為 0
+                for (int i = 0; i < stamps.Count; i++)
+                {
+                    stamps[i] = i < newProgress ? 1 : 0;
+                }
+
+                var stampData = JsonConvert.SerializeObject(stamps);
+
+                // 刪除被移除的印章記錄
+                await connection.ExecuteAsync(
+                    @"DELETE FROM LoyaltyCardStamps
+                      WHERE MemberCardProgressId = @MemberCardProgressId
+                        AND StampIndex >= @NewProgress",
+                    new
+                    {
+                        MemberCardProgressId = memberCardProgressId,
+                        NewProgress = newProgress
+                    },
+                    transaction);
+
+                // 更新進度
+                await connection.ExecuteAsync(
+                    @"UPDATE MemberCardProgress
+                      SET CurrentProgress = @CurrentProgress,
+                          StampData = @StampData,
+                          IsCompleted = 0,
+                          CompletedAt = NULL,
+                          UpdatedAt = GETDATE()
+                      WHERE Id = @Id",
+                    new
+                    {
+                        Id = memberCardProgressId,
+                        CurrentProgress = newProgress,
+                        StampData = stampData
+                    },
+                    transaction);
+
+                // 記錄重設操作（可選）
+                await connection.ExecuteAsync(
+                    @"INSERT INTO LoyaltyCardStamps (MemberCardProgressId, StampIndex, OperatorName, StampedAt)
+                      VALUES (@MemberCardProgressId, @StampIndex, @OperatorName, GETDATE())",
+                    new
+                    {
+                        MemberCardProgressId = memberCardProgressId,
+                        StampIndex = -1, // 特殊標記表示重設操作
+                        OperatorName = $"{operatorName} (重設至第{newProgress}章)"
+                    },
+                    transaction);
+
+                await transaction.CommitAsync();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Console.WriteLine($"ResetCardProgressAsync 錯誤: {ex.Message}");
                 throw;
             }
         }

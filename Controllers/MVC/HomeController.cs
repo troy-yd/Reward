@@ -56,23 +56,48 @@ namespace Reward.Controllers.MVC
                 return Json(new { success = false, message = "請輸入會員代碼或電話" });
             }
 
-            var result = await _memberService.GetMemberByIdentifierAsync(identifier);
-            
-            if (result.Success)
+            // 嘗試精確搜尋
+            var exactResult = await _memberService.GetMemberByIdentifierAsync(identifier);
+            if (exactResult.Success)
             {
-                return Json(new { 
-                    success = true, 
-                    data = result.Data,
-                    message = result.Message 
+                return Json(new {
+                    success = true,
+                    data = exactResult.Data,
+                    message = exactResult.Message,
+                    isExactMatch = true
                 });
             }
-            else
+
+            // 如果精確搜尋失敗，嘗試模糊搜尋
+            var searchResult = await _memberService.SearchMembersAsync(identifier);
+            if (searchResult.Success && searchResult.Data != null && searchResult.Data.Any())
             {
-                return Json(new { 
-                    success = false, 
-                    message = result.Message 
-                });
+                if (searchResult.Data.Count == 1)
+                {
+                    // 只找到一個會員，直接返回
+                    return Json(new {
+                        success = true,
+                        data = searchResult.Data.First(),
+                        message = "找到唯一匹配的會員",
+                        isExactMatch = false
+                    });
+                }
+                else
+                {
+                    // 找到多個會員，返回列表供選擇
+                    return Json(new {
+                        success = true,
+                        data = searchResult.Data,
+                        message = $"找到 {searchResult.Data.Count} 位會員，請選擇",
+                        isMultipleResults = true
+                    });
+                }
             }
+
+            return Json(new {
+                success = false,
+                message = "找不到符合條件的會員"
+            });
         }
 
         [HttpPost]
@@ -630,27 +655,78 @@ namespace Reward.Controllers.MVC
             try
             {
                 var success = await _loyaltyCardService.RedeemCardAsync(request);
-                
+
                 if (success)
                 {
-                    return Json(new { 
-                        success = true, 
-                        message = "兌換成功" 
+                    return Json(new {
+                        success = true,
+                        message = "兌換成功"
                     });
                 }
                 else
                 {
-                    return Json(new { 
-                        success = false, 
-                        message = "兌換失敗，請確認集點卡是否已完成" 
+                    return Json(new {
+                        success = false,
+                        message = "兌換失敗，請確認集點卡是否已完成"
                     });
                 }
             }
             catch (Exception ex)
             {
-                return Json(new { 
-                    success = false, 
-                    message = $"兌換時發生錯誤: {ex.Message}" 
+                return Json(new {
+                    success = false,
+                    message = $"兌換時發生錯誤: {ex.Message}"
+                });
+            }
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> ResetCardProgress(ResetCardProgressRequest request)
+        {
+            try
+            {
+                // 額外的參數驗證
+                if (request.MemberCardProgressId <= 0)
+                {
+                    return Json(new {
+                        success = false,
+                        message = "無效的集點卡ID"
+                    });
+                }
+
+                if (request.NewProgress < 0)
+                {
+                    return Json(new {
+                        success = false,
+                        message = "新進度不能為負數"
+                    });
+                }
+
+                var success = await _loyaltyCardService.ResetCardProgressAsync(request);
+
+                if (success)
+                {
+                    return Json(new {
+                        success = true,
+                        message = $"已重設進度到第 {request.NewProgress} 章"
+                    });
+                }
+                else
+                {
+                    return Json(new {
+                        success = false,
+                        message = "重設進度失敗，請檢查集點卡狀態或新進度是否有效"
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                // 記錄詳細錯誤信息
+                Console.WriteLine($"ResetCardProgress API 錯誤: {ex}");
+                return Json(new {
+                    success = false,
+                    message = $"重設進度時發生錯誤，請稍後再試或聯繫管理員。詳細錯誤: {ex.Message}"
                 });
             }
         }

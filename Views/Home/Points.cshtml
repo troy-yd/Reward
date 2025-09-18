@@ -8,7 +8,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>點數管理介面 - 累積點數 + 集點卡系統</title>
+    <title>點數管理介面</title>
     <style>
         :root {
             --green: #006241;
@@ -783,8 +783,31 @@
             font-weight: 900;
             color: var(--muted);
             user-select: none;
-            cursor: pointer;
+            cursor: default;
             transition: all 0.3s ease;
+        }
+
+        .stamp.clickable {
+            cursor: pointer;
+            border-color: #ffc107;
+            background: #fff3cd;
+            animation: pulse 1s infinite;
+        }
+
+        .stamp.clickable:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+        }
+
+        .stamp.removable {
+            cursor: pointer;
+        }
+
+        .stamp.removable:hover {
+            background: #fef2f2;
+            border-color: var(--danger);
+            color: var(--danger);
+            transform: scale(0.95);
         }
 
         .stamp.filled {
@@ -1070,13 +1093,55 @@
             flex: 1;
             color: #212529;
         }
+
+        /* 會員選擇列表樣式 */
+        .member-select-item {
+            padding: 12px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .member-select-item:hover {
+            background: #f8f9fa;
+            border-color: var(--blue);
+            transform: translateY(-1px);
+        }
+
+        .member-select-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .member-select-name {
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .member-select-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .member-select-code {
+            color: var(--blue);
+            font-weight: 500;
+        }
+
+        .member-select-phone {
+            color: #6c757d;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
             <h1>📊 點數管理系統</h1>
-            <p>累積點數 + 精美集點卡 雙模式操作</p>
         </div>
 
         <!-- 會員查詢區 -->
@@ -1084,8 +1149,8 @@
             <h3>💳 會員查詢</h3>
             <div class="search-row">
                 <div class="input-group">
-                    <label for="searchInput">電話號碼或會員代碼</label>
-                    <input type="text" id="searchInput" placeholder="輸入電話號碼或會員代碼 (如: 0912345678 或 A0001)">
+                    <label for="searchInput">會員搜尋</label>
+                    <input type="text" id="searchInput" placeholder="輸入姓名、電話或會員代碼 (如: 王明、091、A0001)">
                 </div>
                 <button class="btn btn-primary btn-large" onclick="searchMember()">🔍 查詢會員</button>
                 <button class="btn btn-success btn-large" onclick="showCreateMemberForm()">➕ 新增會員</button>
@@ -1224,8 +1289,7 @@
                             <!-- 集點卡列表 -->
                             <div class="card-list">
                                 <h5>📋 選擇集點卡</h5>
-                                <button class="btn btn-info" onclick="addNewCard()" style="width: 100%; margin-bottom: 10px; font-size: 16px; padding: 12px;">➕ 新增集點卡</button>
-                                <button class="btn btn-warning btn-small" onclick="testCardAPI()" style="width: 100%; margin-bottom: 15px;">🔍 測試 API</button>
+                                <button class="btn btn-info" onclick="addNewCard()" style="width: 100%; margin-bottom: 15px; font-size: 16px; padding: 12px;">➕ 新增集點卡</button>
                                 <div id="cardsList">
                                     <!-- 動態載入集點卡列表 -->
                                 </div>
@@ -1301,6 +1365,22 @@
         </div>
     </div>
 
+    <!-- 會員選擇 Modal -->
+    <div id="memberSelectModal" class="modal" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-header">選擇會員</div>
+            <div class="form-row">
+                <label>找到多位符合條件的會員，請選擇：</label>
+                <div id="memberSelectList" style="max-height: 300px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px;">
+                    <!-- 動態載入會員列表 -->
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeMemberSelectModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 新增集點卡 Modal -->
     <div id="addCardModal" class="modal" aria-hidden="true">
         <div class="modal-dialog">
@@ -1364,16 +1444,22 @@
 
             $.get('/Home/SearchMember', { identifier: searchValue })
                 .done(function(response) {
-                    if (response.success && response.data) {
-                        currentMember = response.data;
-                        displayMemberInfo(response.data);
-                        showAlert('會員查詢成功！', 'success');
-                        loadMemberHistory();
-                        loadMemberCards(); // 載入會員集點卡
+                    if (response.success) {
+                        if (response.isMultipleResults) {
+                            // 顯示會員選擇介面
+                            showMemberSelectModal(response.data);
+                        } else {
+                            // 單一會員或精確匹配
+                            currentMember = response.data;
+                            displayMemberInfo(response.data);
+                            showAlert('會員查詢成功！', 'success');
+                            loadMemberHistory();
+                            loadMemberCards(); // 載入會員集點卡
+                        }
                     } else {
                         currentMember = null;
                         hideMemberInfo();
-                        showAlert(response.message || '找不到該會員，請確認電話號碼或會員代碼是否正確', 'danger');
+                        showAlert(response.message || '找不到該會員，請確認輸入資料是否正確', 'danger');
                     }
                 })
                 .fail(function() {
@@ -1778,6 +1864,11 @@
             `;
 
             $('#selectedCardDetail').html(detailHtml);
+
+            // 更新格子的可點擊狀態
+            setTimeout(() => {
+                updateStampClickability();
+            }, 100); // 等待 DOM 更新完成
         }
 
         function generateStampGrid(stamps, dates) {
@@ -1788,13 +1879,145 @@
                 const isLast = i === stamps.length - 1;
 
                 html += `
-                    <div class="stamp ${filled ? 'filled' : ''} ${isNext ? 'next' : ''} ${isLast && filled ? 'last' : ''}">
+                    <div class="stamp ${filled ? 'filled' : ''} ${isNext ? 'next' : ''} ${isLast && filled ? 'last' : ''}"
+                         data-index="${i}"
+                         data-filled="${filled ? '1' : '0'}"
+                         onclick="handleStampClick(${i}, ${filled ? 'true' : 'false'})">
                         ${i + 1}
                         <div class="date">${dates[i] || ''}</div>
                     </div>
                 `;
             }
             return html;
+        }
+
+        // 處理格子點擊邏輯
+        function handleStampClick(stampIndex, isFilled) {
+            if (!selectedCard || selectedCard.Progress >= selectedCard.Total) {
+                showAlert('集點卡已完成或未選擇', 'danger');
+                return;
+            }
+
+            if (isFilled) {
+                // 點擊已蓋章的格子 - 移除該章及之後的章
+                removeStampsFrom(stampIndex);
+            } else {
+                // 點擊空格子 - 檢查是否為下一個應該蓋章的格子
+                if (stampIndex === selectedCard.Progress) {
+                    // 執行蓋章
+                    addSingleStamp();
+                } else {
+                    showAlert('請按順序蓋章', 'danger');
+                }
+            }
+        }
+
+        // 直接蓋一章（類似原有的 stampCard 但不彈出訊息）
+        function addSingleStamp() {
+            const request = {
+                MemberCardProgressId: selectedCard.Id,
+                StampCount: 1,
+                OperatorName: 'POS操作員'
+            };
+
+            $.ajax({
+                url: '/Home/StampCard',
+                type: 'POST',
+                data: request,
+                success: function(response) {
+                    if (response.success) {
+                        showSuccessToast('蓋章成功！', true);
+                        loadMemberCards();
+                        // 重新載入卡片詳情並更新格子狀態
+                        setTimeout(() => {
+                            selectCard(selectedCard.Id);
+                        }, 300);
+                    } else {
+                        showAlert(response.message || '蓋章失敗', 'danger');
+                    }
+                },
+                error: function() {
+                    showAlert('蓋章時發生錯誤', 'danger');
+                }
+            });
+        }
+
+        // 移除指定位置及之後的蓋章
+        function removeStampsFrom(stampIndex) {
+            const stampsToRemove = selectedCard.Progress - stampIndex;
+
+            if (stampsToRemove <= 0) {
+                showAlert('無法移除更多章數', 'danger');
+                return;
+            }
+
+            const confirmMessage = `確定要移除第 ${stampIndex + 1} 章及之後的 ${stampsToRemove} 個章嗎？`;
+
+            if (confirm(confirmMessage)) {
+                // 目前系統可能沒有直接的移除蓋章 API
+                // 這裡我們創建一個簡化的實作，通過重新設定進度來實現
+                resetCardProgress(stampIndex);
+            }
+        }
+
+        // 重設集點卡進度到指定位置
+        function resetCardProgress(targetProgress) {
+            // 注意：這個功能可能需要後端 API 支援
+            // 如果沒有相應的 API，這裡會顯示提示訊息
+            const request = {
+                MemberCardProgressId: selectedCard.Id,
+                NewProgress: targetProgress,
+                OperatorName: 'POS操作員'
+            };
+
+            // 先嘗試調用假設的重設進度 API
+            $.ajax({
+                url: '/Home/ResetCardProgress',
+                type: 'POST',
+                data: request,
+                success: function(response) {
+                    if (response.success) {
+                        showSuccessToast(`已重設進度到第 ${targetProgress} 章！`, false);
+                        loadMemberCards();
+                        setTimeout(() => {
+                            selectCard(selectedCard.Id);
+                        }, 300);
+                    } else {
+                        showAlert(response.message || '重設進度失敗', 'danger');
+                    }
+                },
+                error: function(xhr) {
+                    // 如果 API 不存在（404），顯示功能說明
+                    if (xhr.status === 404) {
+                        showAlert('取消蓋章功能需要後端 API 支援，請聯繫系統管理員', 'danger');
+                    } else {
+                        showAlert('重設進度時發生錯誤', 'danger');
+                    }
+                }
+            });
+        }
+
+        // 更新格子的可點擊狀態
+        function updateStampClickability() {
+            if (!selectedCard) return;
+
+            const stampElements = document.querySelectorAll('.stamp-grid .stamp');
+
+            stampElements.forEach((stamp, index) => {
+                // 清除所有互動樣式
+                stamp.classList.remove('clickable', 'removable');
+
+                const isFilled = stamp.classList.contains('filled');
+
+                if (isFilled) {
+                    // 已蓋章的格子可以點擊移除
+                    stamp.classList.add('removable');
+                } else if (index === selectedCard.Progress) {
+                    // 下一個要蓋章的格子可以點擊
+                    stamp.classList.add('clickable');
+                }
+                // 其他格子不可點擊（維持預設樣式）
+            });
         }
 
         function changeCardTheme(theme) {
@@ -2105,6 +2328,49 @@
             });
         }
 
+        // ==================== 會員選擇功能 ====================
+
+        // 顯示會員選擇 Modal
+        function showMemberSelectModal(members) {
+            const membersList = $('#memberSelectList');
+            membersList.empty();
+
+            members.forEach(member => {
+                const memberItem = $(`
+                    <div class="member-select-item" data-member-id="${member.Id}">
+                        <div class="member-select-name">${member.Name}</div>
+                        <div class="member-select-details">
+                            <span class="member-select-code">代碼: ${member.MemberCode}</span>
+                            <span class="member-select-phone">電話: ${member.Phone}</span>
+                            <span style="color: var(--success);">點數: ${member.CurrentPoints}</span>
+                        </div>
+                    </div>
+                `);
+
+                memberItem.click(() => selectMemberFromList(member));
+                membersList.append(memberItem);
+            });
+
+            $('#modalBackdrop').addClass('show');
+            $('#memberSelectModal').addClass('show');
+        }
+
+        // 從列表中選擇會員
+        function selectMemberFromList(member) {
+            currentMember = member;
+            displayMemberInfo(member);
+            showAlert(`已選擇會員：${member.Name}`, 'success');
+            loadMemberHistory();
+            loadMemberCards();
+            closeMemberSelectModal();
+        }
+
+        // 關閉會員選擇 Modal
+        function closeMemberSelectModal() {
+            $('#memberSelectModal').removeClass('show');
+            $('#modalBackdrop').removeClass('show');
+        }
+
         // Enter鍵查詢功能
         $('#searchInput').keypress(function(e) {
             if (e.which === 13) {
@@ -2112,26 +2378,6 @@
             }
         });
 
-        // 測試 API 函式
-        function testCardAPI() {
-            if (!currentMember) {
-                showAlert('請先查詢會員', 'danger');
-                return;
-            }
-
-            console.log('測試會員:', currentMember);
-
-            // 測試 GetMemberCards API
-            $.get('/Home/GetMemberCards', { identifier: currentMember.MemberCode })
-                .done(function(response) {
-                    console.log('GetMemberCards API 回應:', response);
-                    alert(`API 測試結果:\n成功: ${response.success}\n集點卡數量: ${response.data?.length || 0}\n訊息: ${response.message || '無'}`);
-                })
-                .fail(function(xhr, status, error) {
-                    console.log('API 測試失敗:', xhr, status, error);
-                    alert(`API 測試失敗:\n狀態: ${status}\n錯誤: ${error}`);
-                });
-        }
     </script>
     <script>
         // 蓋章彈窗（保留集點卡蓋章功能）

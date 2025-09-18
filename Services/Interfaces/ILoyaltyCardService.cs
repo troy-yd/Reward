@@ -13,6 +13,7 @@ namespace Reward.Services.Interfaces
         Task<bool> StampCardAsync(StampCardRequest request);
         Task<bool> ChangeCardThemeAsync(ChangeThemeRequest request);
         Task<bool> RedeemCardAsync(RedeemCardRequest request);
+        Task<bool> ResetCardProgressAsync(ResetCardProgressRequest request);
         Task<List<PointCard>> GetAvailableCardTypesAsync();
 
         // 新增的集點卡類型管理方法

@@ -42,6 +42,78 @@ namespace Reward.Services.Implementations
             }
         }
 
+        public async Task<ApiResponseDto<List<MemberDto>>> SearchMembersAsync(string keyword)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(keyword))
+                {
+                    return ApiResponseDto<List<MemberDto>>.ErrorResult("搜尋關鍵字不能為空", "INVALID_KEYWORD");
+                }
+
+                // 智慧搜尋驗證：根據輸入類型採用不同策略
+                var validationResult = ValidateSearchKeyword(keyword);
+                if (!validationResult.IsValid)
+                {
+                    return ApiResponseDto<List<MemberDto>>.ErrorResult(validationResult.ErrorMessage, "INVALID_KEYWORD");
+                }
+
+                var members = await _memberRepository.SearchMembersAsync(keyword);
+                var memberDtos = _mapper.Map<List<MemberDto>>(members);
+
+                return ApiResponseDto<List<MemberDto>>.SuccessResult(memberDtos, $"找到 {members.Count} 位會員");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponseDto<List<MemberDto>>.ErrorResult($"搜尋會員時發生錯誤: {ex.Message}", "INTERNAL_ERROR");
+            }
+        }
+
+        private (bool IsValid, string ErrorMessage) ValidateSearchKeyword(string keyword)
+        {
+            var trimmedKeyword = keyword.Trim();
+
+            // 會員代碼格式：允許任何長度
+            if (trimmedKeyword.StartsWith("A", StringComparison.OrdinalIgnoreCase))
+            {
+                return (true, string.Empty);
+            }
+
+            // 純數字（電話號碼）：要求至少3位數
+            if (IsAllDigits(trimmedKeyword))
+            {
+                if (trimmedKeyword.Length < 3)
+                {
+                    return (false, "電話號碼搜尋請輸入至少3位數字");
+                }
+                return (true, string.Empty);
+            }
+
+            // 包含中文字元（姓名）：允許1個字元起搜尋
+            if (ContainsChinese(trimmedKeyword))
+            {
+                return (true, string.Empty);
+            }
+
+            // 英文字母或混合：要求至少2個字元
+            if (trimmedKeyword.Length < 2)
+            {
+                return (false, "請輸入至少2個字元進行搜尋");
+            }
+
+            return (true, string.Empty);
+        }
+
+        private bool IsAllDigits(string input)
+        {
+            return !string.IsNullOrEmpty(input) && input.All(char.IsDigit);
+        }
+
+        private bool ContainsChinese(string input)
+        {
+            return !string.IsNullOrEmpty(input) && input.Any(c => c >= 0x4e00 && c <= 0x9fff);
+        }
+
         public async Task<ApiResponseDto<PaginatedResponse<MemberDto>>> GetMembersAsync(MemberSearchDto searchDto)
         {
             try

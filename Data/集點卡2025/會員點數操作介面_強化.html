@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>隨行卡（集點卡／會員卡切換版）</title>
+  <style>
+    :root{
+      --green:#006241;
+      --bg:#f6f7f8;
+      --muted:#6b7280;
+      --shadow:0 16px 40px rgba(0,0,0,.12);
+      --radius:20px;
+      --danger:#dc2626;
+      --pink:#fbcfe8;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:"Microsoft JhengHei", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Noto Sans", sans-serif; background:var(--bg); color:#0f172a}
+
+    .phone{max-width:420px; margin:0 auto; background:#fff}
+
+    header{position:sticky; top:0; background:#fff; z-index:10; padding:18px 16px 8px;}
+    .title-row{display:flex; align-items:center; justify-content:space-between}
+    h1{margin:0; font-size:22px; font-weight:800}
+
+    .modes{display:flex; gap:8px; padding:0 16px 8px}
+    .pill{padding:8px 12px; border-radius:999px; border:1px solid #d1d5db; background:#fff; color:#374151; font-weight:700; cursor:pointer}
+    .pill.active{color:#fff; background:var(--green); border-color:var(--green)}
+
+    .wallet{padding:0 16px 12px}
+    .big-card{position:relative; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); background:#000; color:#fff}
+    .hero{position:relative}
+    .hero .hero-bg{width:100%; height:200px;}
+    .hero .hero-bg.theme-1{background:radial-gradient(110px 90px at 22% 30%, #13b77a44, transparent 60%),radial-gradient(150px 120px at 72% 62%, #13b77a55, transparent 60%),#0e0f12;}
+    .hero .hero-bg.theme-2{background:#0e1a33}
+    .hero .hero-bg.theme-3{background:#fff3c4}
+
+    .overlay{position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,.0) 55%)}
+    .badge{position:absolute; left:12px; top:12px; background:rgba(0,0,0,.55); padding:6px 10px; border-radius:999px; font-size:12px; letter-spacing:1px}
+    .title{position:absolute; left:16px; bottom:56px; font-size:20px; font-weight:900; text-shadow:0 2px 8px rgba(0,0,0,.3)}
+    .subtitle{position:absolute; left:16px; bottom:28px; font-size:14px; opacity:.95}
+    .num{position:absolute; right:16px; bottom:30px; font-size:12px; opacity:.9; letter-spacing:1.2px}
+
+    .thumbs{position:absolute; right:8px; top:10px; width:82px; display:flex; flex-direction:column; gap:10px}
+    .thumb{width:82px; height:50px; border-radius:14px; overflow:hidden; border:3px solid #fff; cursor:pointer; background:#e5e7eb; box-shadow:0 6px 16px rgba(0,0,0,.18);}
+    .thumb-inner{width:100%; height:100%; border-radius:12px}
+    .thumb.theme-1 .thumb-inner{background:linear-gradient(135deg,#0f172a,#171717)}
+    .thumb.theme-2 .thumb-inner{background:#e5ebf5}
+    .thumb.theme-3 .thumb-inner{background:#fff1bf}
+    .thumb.active{outline:3px solid #16a34a}
+
+    .actions{display:flex; justify-content:center; gap:12px; padding:12px 0 16px}
+    .btn{min-width:120px; padding:10px 16px; border-radius:999px; border:1.5px solid var(--green); color:var(--green); background:#fff; font-weight:800; cursor:pointer}
+    .btn:hover{background:#edf7f2}
+
+    .tabs{display:flex; gap:16px; padding:16px; position:relative; overflow:auto}
+    .tab{white-space:nowrap; font-weight:800; color:#64748b; cursor:pointer}
+    .tab.active{color:#111}
+    .ink{position:absolute; left:16px; bottom:0; height:3px; width:140px; background:var(--green); border-radius:3px; transition:.25s}
+
+    .section{padding:16px}
+    .section .empty{padding:24px; background:#f8fafc; border:1px dashed #e2e8f0; border-radius:12px; color:#64748b}
+
+    .stamp-card{margin:0 16px 16px; border:1px solid #e5e7eb; border-radius:12px; padding:12px}
+    .rule-head{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px}
+    .rule-title{font-weight:800}
+    .rule-count{font-weight:900}
+    .rule-count.full{color:var(--danger)}
+    .grid{display:grid; grid-template-columns:repeat(5,1fr); gap:8px}
+    .stamp{position:relative; aspect-ratio:1/1; border:2px dashed #d1d5db; border-radius:10px; display:grid; place-items:center; font-weight:900; color:#64748b; user-select:none;}
+    .stamp.filled{border-style:solid; background:#ecfdf5; color:#065f46; border-color:#34d399}
+    .stamp.locked{opacity:.5; cursor:not-allowed}
+    .stamp.last.filled{background:var(--pink); color:var(--danger); border-color:var(--danger)}
+    .stamp .date{position:absolute; bottom:6px; right:6px; font-size:11px; font-weight:700; color:#0f766e; opacity:.9}
+    .meta{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; color:#374151}
+    .meta .label{font-size:12px; color:#6b7280}
+  </style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="title-row">
+      <h1>隨行卡</h1>
+    </div>
+  </header>
+
+  <div class="modes" role="tablist" aria-label="顯示模式">
+    <button class="pill active" role="tab" aria-selected="true" id="tabLoyalty">集點卡</button>
+    <button class="pill" role="tab" aria-selected="false" id="tabMember">會員卡</button>
+  </div>
+
+  <main>
+    <section class="wallet">
+      <div class="big-card" id="bigCard" aria-live="polite">
+        <div class="hero">
+          <div id="heroBg" class="hero-bg theme-1"></div>
+          <div class="overlay" aria-hidden="true"></div>
+          <div class="badge" id="heroBadge">LOYALTY</div>
+          <div class="title" id="heroTitle">滿十點贈好禮</div>
+          <div class="subtitle" id="heroSubtitle">本卡有效期限至 2025-12-31</div>
+          <div class="num" id="heroNum">卡號 7601 8070 1016 9053</div>
+        </div>
+        <div class="thumbs" id="thumbs">
+          <button class="thumb theme-1 active" data-theme="1" aria-label="深色星芒"><div class="thumb-inner"></div></button>
+          <button class="thumb theme-2" data-theme="2" aria-label="深藍"><div class="thumb-inner"></div></button>
+          <button class="thumb theme-3" data-theme="3" aria-label="米黃"><div class="thumb-inner"></div></button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btnManage">管理</button>
+          <button class="btn" id="btnTopup">線上儲值</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stamp-card" id="stampBlock">
+      <div class="rule-head">
+        <div class="rule-title">滿十點贈好禮集點卡</div>
+        <div class="rule-count" id="countText">0 / 10</div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="meta">
+        <div>
+          <div class="label">會員姓名</div>
+          <div id="mName">王小明</div>
+        </div>
+        <div>
+          <div class="label">會員編號／手機</div>
+          <div id="mId">A123456789</div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" id="tabs">
+      <div class="tab active">帳號交易明細</div>
+      <div class="tab">等級資格星星</div>
+      <div class="tab">金星禮星星</div>
+      <div class="ink" id="ink"></div>
+    </nav>
+
+    <section class="section" id="panel">
+      <div class="empty">尚無交易，請於門市付款或線上儲值後查看。</div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const modes = {
+    loyalty: {theme:'theme-1',badge:'LOYALTY',title:'滿十點贈好禮',subtitle:'本卡有效期限至 2025-12-31',number:'卡號 7601 8070 1016 9053',showStamp:true},
+    member: {theme:'theme-2',badge:'MEMBER',title:'王小明 · 金星會員',subtitle:'會員編號 A123456789',number:'有效期限 2026-12-31',showStamp:false}
+  };
+  let currentMode='loyalty';
+
+  const elHeroBg=document.getElementById('heroBg');
+  const elBadge=document.getElementById('heroBadge');
+  const elTitle=document.getElementById('heroTitle');
+  const elSub=document.getElementById('heroSubtitle');
+  const elNum=document.getElementById('heroNum');
+  const elStamp=document.getElementById('stampBlock');
+  const elThumbs=document.getElementById('thumbs');
+  const elCount=document.getElementById('countText');
+  const tabL=document.getElementById('tabLoyalty');
+  const tabM=document.getElementById('tabMember');
+
+  function applyMode(key){
+    currentMode=key;
+    const m=modes[key];
+    elHeroBg.className='hero-bg '+m.theme;
+    elBadge.textContent=m.badge;
+    elTitle.textContent=m.title;
+    elSub.textContent=m.subtitle;
+    elNum.textContent=m.number;
+    elStamp.style.display=m.showStamp? '':'none';
+    tabL.classList.toggle('active',key==='loyalty');
+    tabM.classList.toggle('active',key==='member');
+    [...elThumbs.querySelectorAll('.thumb')].forEach(btn=>{btn.classList.toggle('active',('theme-'+btn.dataset.theme)===m.theme)});
+  }
+  tabL.addEventListener('click',()=>applyMode('loyalty'));
+  tabM.addEventListener('click',()=>applyMode('member'));
+
+  elThumbs.addEventListener('click',(e)=>{
+    const btn=e.target.closest('.thumb'); if(!btn) return;
+    const theme='theme-'+btn.dataset.theme;
+    elHeroBg.className='hero-bg '+theme;
+    [...elThumbs.querySelectorAll('.thumb')].forEach(b=>b.classList.toggle('active',b===btn));
+    modes[currentMode].theme=theme;
+  });
+
+  const grid=document.getElementById('grid');
+  const MAX=10;
+  let count=0;
+
+  function updateCountUI(){
+    elCount.textContent=`${count} / ${MAX}`;
+    elCount.classList.toggle('full',count>=MAX);
+  }
+
+  function stampNext(cell){
+    if(count>=MAX) return;
+    const idx=Number(cell.dataset.idx);
+    if(idx!==count) return;
+    cell.classList.add('filled');
+    if(idx===MAX-1){
+      cell.classList.add('last');
+    }
+    const dt=new Date();
+    const m=String(dt.getMonth()+1).padStart(2,'0');
+    const d=String(dt.getDate()).padStart(2,'0');
+    cell.querySelector('.date').textContent=`${m}/${d}`;
+    count++;
+    lockCells();
+    updateCountUI();
+  }
+
+  function lockCells(){
+    const cells=grid.querySelectorAll('.stamp');
+    cells.forEach((c,i)=>{c.classList.toggle('locked',i!==count)});
+  }
+
+  for(let i=0;i<MAX;i++){
+    const d=document.createElement('div');
+    d.className='stamp'+(i>0?' locked':'');
+    d.dataset.idx=i;
+    d.textContent=(i+1);
+    const dateTag=document.createElement('div');
+    dateTag.className='date';
+    dateTag.textContent='';
+    d.appendChild(dateTag);
+    d.addEventListener('click',()=>stampNext(d));
+    grid.appendChild(d);
+  }
+  updateCountUI();
+
+  const tabs=document.getElementById('tabs');
+  const ink=document.getElementById('ink');
+  function initTabs(){
+    const items=[...tabs.querySelectorAll('.tab')];
+    function activate(i){
+      items.forEach((t,idx)=>t.classList.toggle('active',idx===i));
+      const r=items[i].getBoundingClientRect();
+      ink.style.left=(items[i].offsetLeft)+'px';
+      ink.style.width=r.width+'px';
+    }
+    items.forEach((t,i)=>t.addEventListener('click',()=>activate(i)));
+    activate(0);
+  }
+  applyMode('loyalty');
+  initTabs();
+</script>
+</body>
+</html>

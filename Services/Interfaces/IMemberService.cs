@@ -5,6 +5,7 @@ namespace Reward.Services.Interfaces
     public interface IMemberService
     {
         Task<ApiResponseDto<MemberDto>> GetMemberByIdentifierAsync(string identifier);
+        Task<ApiResponseDto<List<MemberDto>>> SearchMembersAsync(string keyword);
         Task<ApiResponseDto<PaginatedResponse<MemberDto>>> GetMembersAsync(MemberSearchDto searchDto);
         Task<ApiResponseDto<MemberDto>> CreateMemberAsync(CreateMemberDto createDto);
         Task<ApiResponseDto<MemberDto>> UpdateMemberAsync(int id, UpdateMemberDto updateDto);

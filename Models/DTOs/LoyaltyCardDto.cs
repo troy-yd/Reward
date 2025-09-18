@@ -42,4 +42,11 @@ namespace Reward.Models.DTOs
         public int MemberCardProgressId { get; set; }
         public string OperatorName { get; set; } = string.Empty;
     }
+
+    public class ResetCardProgressRequest
+    {
+        public int MemberCardProgressId { get; set; }
+        public int NewProgress { get; set; }
+        public string OperatorName { get; set; } = string.Empty;
+    }
 }

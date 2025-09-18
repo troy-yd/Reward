@@ -202,6 +202,36 @@ namespace Reward.Services.Implementations
             return await _loyaltyCardRepository.DeleteMemberCardAsync(request.MemberCardProgressId);
         }
 
+        public async Task<bool> ResetCardProgressAsync(ResetCardProgressRequest request)
+        {
+            try
+            {
+                // 取得會員卡片資訊
+                var memberCard = await _loyaltyCardRepository.GetMemberCardAsync(request.MemberCardProgressId);
+                if (memberCard == null)
+                {
+                    return false;
+                }
+
+                // 驗證新進度合理性
+                if (request.NewProgress < 0 || request.NewProgress >= memberCard.CurrentProgress)
+                {
+                    return false; // 新進度必須小於目前進度且不能為負數
+                }
+
+                // 重設集點卡進度
+                return await _loyaltyCardRepository.ResetCardProgressAsync(
+                    request.MemberCardProgressId,
+                    request.NewProgress,
+                    request.OperatorName);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"ResetCardProgressAsync Service 錯誤: {ex.Message}");
+                return false;
+            }
+        }
+
         public async Task<List<PointCard>> GetAvailableCardTypesAsync()
         {
             return await _loyaltyCardRepository.GetAvailableCardTypesAsync();
