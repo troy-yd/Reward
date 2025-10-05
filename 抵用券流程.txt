@@ -1,0 +1,57 @@
+ 關於「點數兌換抵用券」區域
+
+  1. 這是什麼意思？
+
+  「點數兌換抵用券」是讓會員用自己累積的點數來換取抵用券的功能。類似於：
+  - 會員有 500 點
+  - 可以用 100 點兌換「50元折價券」
+  - 或用 200 點兌換「9折優惠券」
+
+  2. 資料來自哪個資料表？
+
+  來自 VoucherTemplates 資料表（抵用券範本表），顯示的是：
+  - 所有啟用中 (IsActive = 1) 的抵用券範本
+  - 會顯示範本的名稱、折扣內容、需要的點數成本等資訊
+
+  相關流程：
+  前端: loadAvailableVoucherTemplates() (vouchers.js:67)
+    ↓
+  後端: /Home/GetActiveVoucherTemplates (HomeController.cs)
+    ↓
+  服務: _voucherService.GetActiveVoucherTemplatesAsync()
+    ↓
+  資料表: VoucherTemplates (WHERE IsActive = 1)
+
+  3. 為何按鈕上會顯示「請先查詢會員」？
+
+  查看 vouchers.js:166-169：
+
+  const canExchange = currentMember && currentMember.CurrentPoints >= (template.PointsCost || 0);
+  const btnDisabled = !canExchange ? 'disabled' : '';
+  const btnText = !currentMember ? '請先查詢會員' :      // ← 這裡
+                 !canExchange ? '點數不足' : '立即兌換';
+
+  按鈕文字邏輯：
+  - 如果 currentMember 不存在（尚未查詢會員）→ 顯示「請先查詢會員」
+  - 如果會員點數不足以兌換 → 顯示「點數不足」
+  - 如果會員點數足夠 → 顯示「立即兌換」
+
+  為什麼需要先查詢會員？
+  因為系統需要知道：
+  1. 誰要兌換（會員身份）
+  2. 點數夠不夠（比對 currentMember.CurrentPoints 與 template.PointsCost）
+
+  ---
+  總結：當您查詢 0912345678（王小明）後，抵用券 Tab 會顯示：
+  - 上排「會員擁有的抵用券」：顯示王小明已經擁有的抵用券（來自 MemberVouchers 表）
+  - 下排「點數兌換抵用券」：顯示所有可用點數兌換的範本（來自 VoucherTemplates 表），並根據王小明的點數判斷能否兌換
+
+===============================================================================
+  關於統計數據
+
+  您看到的「可用抵用券3、已使用2、已過期1」是正確的！這些數據來自 MemberVouchers 資料表，根據 Status 欄位統計：
+  - Status = 1（Available）→ 可用 3 張
+  - Status = 2（Used）→ 已使用 2 張
+  - Status = 3（Expired）→ 已過期 1 張
+
+  VoucherUsageHistory 表目前沒有資料是因為還沒有在 POS 結帳時使用抵用券，這個功能還在待開發清單中。

@@ -40,6 +40,7 @@ builder.Services.AddScoped<ILoyaltyCardRepository, LoyaltyCardRepository>();
 builder.Services.AddScoped<IPointReasonTemplateRepository, PointReasonTemplateRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ISalesRepository, SalesRepository>();
+builder.Services.AddScoped<IVoucherRepository, VoucherRepository>();
 
 // 業務邏輯服務
 builder.Services.AddScoped<IMemberService, MemberService>();
@@ -48,6 +49,7 @@ builder.Services.AddScoped<IPointReasonTemplateService, PointReasonTemplateServi
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ISalesService, SalesService>();
+builder.Services.AddScoped<IVoucherService, VoucherService>();
 
 // AutoMapper
 builder.Services.AddAutoMapper(typeof(MappingProfile));

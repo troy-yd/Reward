@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抵用券功能展示</title>
+    <style>
+        :root {
+            --green: #006241;
+            --blue: #667eea;
+            --purple: #764ba2;
+            --orange: #f59e0b;
+            --bg: #f5f7fa;
+            --muted: #6b7280;
+            --shadow: 0 16px 40px rgba(0,0,0,.12);
+            --radius: 20px;
+            --danger: #dc2626;
+            --success: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--orange) 0%, var(--purple) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        /* Tab 區域 */
+        .tab-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 20px;
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #6c757d;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--orange);
+            border-bottom: 3px solid var(--orange);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            padding: 30px;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* 抵用券卡片 */
+        .voucher-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .voucher-card {
+            position: relative;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 25px;
+            color: white;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .voucher-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
+        }
+
+        .voucher-card.amount-voucher {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .voucher-card.discount-voucher {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .voucher-card.free-voucher {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+        }
+
+        .voucher-card.expired {
+            background: #9ca3af;
+            opacity: 0.6;
+        }
+
+        .voucher-card.expiring-soon {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .voucher-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .voucher-icon {
+            font-size: 32px;
+        }
+
+        .voucher-status {
+            background: rgba(255,255,255,0.25);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .voucher-value {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .voucher-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            opacity: 0.95;
+        }
+
+        .voucher-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .voucher-detail-item {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .voucher-number {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 8px;
+        }
+
+        /* 兌換區域 */
+        .exchange-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .exchange-section h3 {
+            color: #374151;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .available-vouchers {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .exchange-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .exchange-card:hover {
+            border-color: var(--orange);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+        }
+
+        .exchange-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .exchange-icon {
+            font-size: 28px;
+        }
+
+        .points-cost {
+            background: var(--orange);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .exchange-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .exchange-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--orange);
+            margin-bottom: 8px;
+        }
+
+        .exchange-desc {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+
+        .exchange-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 12px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--orange);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #d97706;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 統計卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 900;
+            color: #374151;
+        }
+
+        .stat-value.orange {
+            color: var(--orange);
+        }
+
+        .stat-value.green {
+            color: var(--success);
+        }
+
+        /* 管理介面 */
+        .admin-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .template-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .template-table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .template-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .template-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-secondary {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* 響應式 */
+        @media (max-width: 768px) {
+            .voucher-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .available-vouchers {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎫 抵用券系統</h1>
+            <p>會員專屬優惠券管理</p>
+        </div>
+
+        <!-- Tab 切換 -->
+        <div class="tab-container">
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('my-vouchers')">我的抵用券</button>
+                <button class="tab-btn" onclick="switchTab('exchange')">點數兌換</button>
+                <button class="tab-btn" onclick="switchTab('admin')">管理後台</button>
+            </div>
+
+            <div class="tab-content">
+                <!-- Tab 1: 我的抵用券 -->
+                <div id="my-vouchers" class="tab-panel active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">可用抵用券</div>
+                            <div class="stat-value orange">5</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">已使用</div>
+                            <div class="stat-value">12</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">已過期</div>
+                            <div class="stat-value">3</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">總節省金額</div>
+                            <div class="stat-value green">$680</div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-bottom: 20px; color: #374151;">🎁 可使用的抵用券</h3>
+                    <div class="voucher-grid">
+                        <!-- 金額券 -->
+                        <div class="voucher-card amount-voucher">
+                            <div class="voucher-header">
+                                <div class="voucher-icon">💰</div>
+                                <div class="voucher-status">可使用</div>
+                            </div>
+                            <div class="voucher-value">$50</div>
+                            <div class="voucher-name">50元折價券</div>
+                            <div class="voucher-details">
+                                <div class="voucher-detail-item">💳 滿 $200 可用</div>
+                                <div class="voucher-detail-item">📅 2024-12-31</div>
+                            </div>
+                            <div class="voucher-number">券號: V2024101200123456</div>
+                        </div>
+
+                        <!-- 折扣券 -->
+                        <div class="voucher-card discount-voucher">
+                            <div class="voucher-header">
+                                <div class="voucher-icon">🎉</div>
+                                <div class="voucher-status">可使用</div>
+                            </div>
+                            <div class="voucher-value">9折</div>
+                            <div class="voucher-name">9折優惠券</div>
+                            <div class="voucher-details">
+                                <div class="voucher-detail-item">💳 滿 $300 可用</div>
+                                <div class="voucher-detail-item">📅 2025-01-15</div>
+                            </div>
+                            <div class="voucher-number">券號: V2024101200234567</div>
+                        </div>
+
+                        <!-- 即將過期 -->
+                        <div class="voucher-card expiring-soon">
+                            <div class="voucher-header">
+                                <div class="voucher-icon">⚠️</div>
+                                <div class="voucher-status">即將過期</div>
+                            </div>
+                            <div class="voucher-value">$100</div>
+                            <div class="voucher-name">100元抵用券</div>
+                            <div class="voucher-details">
+                                <div class="voucher-detail-item">💳 滿 $500 可用</div>
+                                <div class="voucher-detail-item">📅 3天後過期</div>
+                            </div>
+                            <div class="voucher-number">券號: V2024101200345678</div>
+                        </div>
+
+                        <!-- 商品券 -->
+                        <div class="voucher-card free-voucher">
+                            <div class="voucher-header">
+                                <div class="voucher-icon">🎁</div>
+                                <div class="voucher-status">可使用</div>
+                            </div>
+                            <div class="voucher-value">免費</div>
+                            <div class="voucher-name">免費飲品券</div>
+                            <div class="voucher-details">
+                                <div class="voucher-detail-item">🥤 指定飲品</div>
+                                <div class="voucher-detail-item">📅 無期限</div>
+                            </div>
+                            <div class="voucher-number">券號: V2024101200456789</div>
+                        </div>
+
+                        <!-- 已過期 -->
+                        <div class="voucher-card expired">
+                            <div class="voucher-header">
+                                <div class="voucher-icon">⏰</div>
+                                <div class="voucher-status">已過期</div>
+                            </div>
+                            <div class="voucher-value">$30</div>
+                            <div class="voucher-name">新會員禮券</div>
+                            <div class="voucher-details">
+                                <div class="voucher-detail-item">💳 滿 $100 可用</div>
+                                <div class="voucher-detail-item">📅 已過期</div>
+                            </div>
+                            <div class="voucher-number">券號: V2024100100567890</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: 點數兌換 -->
+                <div id="exchange" class="tab-panel">
+                    <div class="exchange-section">
+                        <h3>💎 使用點數兌換抵用券</h3>
+                        <p style="color: #6b7280; margin-bottom: 20px;">您目前擁有 <strong style="color: var(--orange);">850</strong> 點數</p>
+
+                        <div class="available-vouchers">
+                            <!-- 可兌換券1 -->
+                            <div class="exchange-card">
+                                <div class="exchange-header">
+                                    <div class="exchange-icon">💰</div>
+                                    <div class="points-cost">100 點</div>
+                                </div>
+                                <div class="exchange-name">50元折價券</div>
+                                <div class="exchange-value">折抵 $50</div>
+                                <div class="exchange-desc">消費滿200元可折抵50元</div>
+                                <div class="exchange-info">
+                                    <span>⏰ 有效期 30天</span>
+                                    <span>📋 限單次使用</span>
+                                </div>
+                                <button class="btn btn-primary">立即兌換</button>
+                            </div>
+
+                            <!-- 可兌換券2 -->
+                            <div class="exchange-card">
+                                <div class="exchange-header">
+                                    <div class="exchange-icon">🎉</div>
+                                    <div class="points-cost">150 點</div>
+                                </div>
+                                <div class="exchange-name">9折優惠券</div>
+                                <div class="exchange-value">享9折優惠</div>
+                                <div class="exchange-desc">消費滿300元享9折優惠</div>
+                                <div class="exchange-info">
+                                    <span>⏰ 有效期 60天</span>
+                                    <span>💰 最高折100元</span>
+                                </div>
+                                <button class="btn btn-primary">立即兌換</button>
+                            </div>
+
+                            <!-- 可兌換券3 -->
+                            <div class="exchange-card">
+                                <div class="exchange-header">
+                                    <div class="exchange-icon">🎁</div>
+                                    <div class="points-cost">200 點</div>
+                                </div>
+                                <div class="exchange-name">100元抵用券</div>
+                                <div class="exchange-value">折抵 $100</div>
+                                <div class="exchange-desc">消費滿500元可折抵100元</div>
+                                <div class="exchange-info">
+                                    <span>⏰ 有效期 90天</span>
+                                    <span>📋 限單次使用</span>
+                                </div>
+                                <button class="btn btn-primary">立即兌換</button>
+                            </div>
+
+                            <!-- 點數不足 -->
+                            <div class="exchange-card">
+                                <div class="exchange-header">
+                                    <div class="exchange-icon">👑</div>
+                                    <div class="points-cost">300 點</div>
+                                </div>
+                                <div class="exchange-name">VIP專屬8折券</div>
+                                <div class="exchange-value">享8折優惠</div>
+                                <div class="exchange-desc">VIP會員專屬，消費滿1000元享8折</div>
+                                <div class="exchange-info">
+                                    <span>⏰ 永久有效</span>
+                                    <span>💰 最高折200元</span>
+                                </div>
+                                <button class="btn btn-primary" disabled>點數不足</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: 管理後台 -->
+                <div id="admin" class="tab-panel">
+                    <div class="admin-section">
+                        <div class="admin-header">
+                            <h3>🔧 抵用券範本管理</h3>
+                            <button class="btn btn-success">➕ 新增範本</button>
+                        </div>
+
+                        <table class="template-table">
+                            <thead>
+                                <tr>
+                                    <th>券代碼</th>
+                                    <th>券名稱</th>
+                                    <th>類型</th>
+                                    <th>折扣值</th>
+                                    <th>兌換點數</th>
+                                    <th>狀態</th>
+                                    <th>已發放</th>
+                                    <th>已使用</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>SAVE50</strong></td>
+                                    <td>50元折價券</td>
+                                    <td><span class="badge badge-success">金額券</span></td>
+                                    <td>$50</td>
+                                    <td>100 點</td>
+                                    <td><span class="badge badge-success">啟用中</span></td>
+                                    <td>128</td>
+                                    <td>95</td>
+                                    <td>
+                                        <button class="btn btn-info btn-sm">編輯</button>
+                                        <button class="btn btn-danger btn-sm">停用</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>DISC10</strong></td>
+                                    <td>9折優惠券</td>
+                                    <td><span class="badge badge-success">折扣券</span></td>
+                                    <td>10%</td>
+                                    <td>150 點</td>
+                                    <td><span class="badge badge-success">啟用中</span></td>
+                                    <td>86</td>
+                                    <td>62</td>
+                                    <td>
+                                        <button class="btn btn-info btn-sm">編輯</button>
+                                        <button class="btn btn-danger btn-sm">停用</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>FREE100</strong></td>
+                                    <td>100元抵用券</td>
+                                    <td><span class="badge badge-success">金額券</span></td>
+                                    <td>$100</td>
+                                    <td>200 點</td>
+                                    <td><span class="badge badge-success">啟用中</span></td>
+                                    <td>52</td>
+                                    <td>38</td>
+                                    <td>
+                                        <button class="btn btn-info btn-sm">編輯</button>
+                                        <button class="btn btn-danger btn-sm">停用</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>VIP20</strong></td>
+                                    <td>VIP專屬8折券</td>
+                                    <td><span class="badge badge-success">折扣券</span></td>
+                                    <td>20%</td>
+                                    <td>300 點</td>
+                                    <td><span class="badge badge-success">啟用中</span></td>
+                                    <td>24</td>
+                                    <td>18</td>
+                                    <td>
+                                        <button class="btn btn-info btn-sm">編輯</button>
+                                        <button class="btn btn-danger btn-sm">停用</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>WELCOME</strong></td>
+                                    <td>新會員禮券</td>
+                                    <td><span class="badge badge-success">金額券</span></td>
+                                    <td>$30</td>
+                                    <td>免費</td>
+                                    <td><span class="badge badge-secondary">已停用</span></td>
+                                    <td>156</td>
+                                    <td>142</td>
+                                    <td>
+                                        <button class="btn btn-info btn-sm">編輯</button>
+                                        <button class="btn btn-success btn-sm">啟用</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // 隱藏所有 tab panel
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+
+            // 移除所有 tab button 的 active 狀態
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // 顯示選中的 tab panel
+            document.getElementById(tabName).classList.add('active');
+
+            // 設置對應 button 為 active
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

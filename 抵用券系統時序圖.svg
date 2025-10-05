@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 2000" style="background: white;">
+  <defs>
+    <!-- 定義箭頭標記 -->
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#333" />
+    </marker>
+    <marker id="arrowhead-success" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#22c55e" />
+    </marker>
+    <marker id="arrowhead-error" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#ef4444" />
+    </marker>
+    <marker id="arrowhead-db" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#3b82f6" />
+    </marker>
+  </defs>
+
+  <!-- 標題 -->
+  <text x="700" y="40" font-size="28" font-weight="bold" text-anchor="middle" fill="#1f2937">
+    抵用券系統完整時序圖
+  </text>
+  <text x="700" y="70" font-size="16" text-anchor="middle" fill="#6b7280">
+    Reward 會員集點系統 - 抵用券生命週期流程
+  </text>
+
+  <!-- 參與者欄位 -->
+  <g id="actors">
+    <!-- 會員/店員 -->
+    <rect x="50" y="100" width="120" height="60" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <text x="110" y="135" font-size="14" font-weight="bold" text-anchor="middle" fill="#92400e">會員/店員</text>
+
+    <!-- Points 頁面 -->
+    <rect x="220" y="100" width="140" height="60" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+    <text x="290" y="125" font-size="12" font-weight="bold" text-anchor="middle" fill="#1e40af">Points 頁面</text>
+    <text x="290" y="145" font-size="11" text-anchor="middle" fill="#1e40af">/Home/Points</text>
+
+    <!-- Controller -->
+    <rect x="410" y="100" width="140" height="60" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+    <text x="480" y="125" font-size="12" font-weight="bold" text-anchor="middle" fill="#166534">HomeController</text>
+    <text x="480" y="145" font-size="11" text-anchor="middle" fill="#166534">MVC</text>
+
+    <!-- Service -->
+    <rect x="600" y="100" width="140" height="60" rx="8" fill="#f3e8ff" stroke="#a855f7" stroke-width="2"/>
+    <text x="670" y="125" font-size="12" font-weight="bold" text-anchor="middle" fill="#6b21a8">VoucherService</text>
+    <text x="670" y="145" font-size="11" text-anchor="middle" fill="#6b21a8">Business Logic</text>
+
+    <!-- Repository -->
+    <rect x="790" y="100" width="140" height="60" rx="8" fill="#fce7f3" stroke="#ec4899" stroke-width="2"/>
+    <text x="860" y="125" font-size="12" font-weight="bold" text-anchor="middle" fill="#9f1239">VoucherRepository</text>
+    <text x="860" y="145" font-size="11" text-anchor="middle" fill="#9f1239">Data Access</text>
+
+    <!-- Database -->
+    <rect x="980" y="100" width="140" height="60" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+    <text x="1050" y="125" font-size="12" font-weight="bold" text-anchor="middle" fill="#3730a3">SQL Server</text>
+    <text x="1050" y="145" font-size="11" text-anchor="middle" fill="#3730a3">Database</text>
+
+    <!-- POS 頁面 -->
+    <rect x="1170" y="100" width="140" height="60" rx="8" fill="#fed7aa" stroke="#f97316" stroke-width="2"/>
+    <text x="1240" y="125" font-size="12" font-weight="bold" text-anchor="middle" fill="#9a3412">POS 頁面</text>
+    <text x="1240" y="145" font-size="11" text-anchor="middle" fill="#9a3412">/Home/POS (待開發)</text>
+  </g>
+
+  <!-- 生命線 -->
+  <line x1="110" y1="160" x2="110" y2="1950" stroke="#d1d5db" stroke-width="2" stroke-dasharray="5,5"/>
+  <line x1="290" y1="160" x2="290" y2="1950" stroke="#d1d5db" stroke-width="2" stroke-dasharray="5,5"/>
+  <line x1="480" y1="160" x2="480" y2="1950" stroke="#d1d5db" stroke-width="2" stroke-dasharray="5,5"/>
+  <line x1="670" y1="160" x2="670" y2="1950" stroke="#d1d5db" stroke-width="2" stroke-dasharray="5,5"/>
+  <line x1="860" y1="160" x2="860" y2="1950" stroke="#d1d5db" stroke-width="2" stroke-dasharray="5,5"/>
+  <line x1="1050" y1="160" x2="1050" y2="1950" stroke="#d1d5db" stroke-width="2" stroke-dasharray="5,5"/>
+  <line x1="1240" y1="160" x2="1240" y2="1950" stroke="#d1d5db" stroke-width="2" stroke-dasharray="5,5"/>
+
+  <!-- ========== 第一階段：取得抵用券 ========== -->
+  <g id="phase1">
+    <!-- 階段標題 -->
+    <rect x="30" y="200" width="1290" height="50" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+    <text x="700" y="230" font-size="18" font-weight="bold" text-anchor="middle" fill="#92400e">
+      📥 第一階段：取得抵用券（3種方式）
+    </text>
+
+    <!-- 方式1：點數兌換 -->
+    <rect x="40" y="270" width="1280" height="40" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+    <text x="50" y="295" font-size="14" font-weight="bold" fill="#1e40af">💎 方式1：點數兌換抵用券</text>
+
+    <!-- 1. 查詢會員 -->
+    <line x1="110" y1="330" x2="290" y2="330" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="200" y="325" font-size="11" fill="#333">1. 查詢會員</text>
+
+    <line x1="290" y1="350" x2="480" y2="350" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="385" y="345" font-size="11" fill="#333">GET /SearchMember</text>
+
+    <line x1="480" y1="370" x2="670" y2="370" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="575" y="365" font-size="11" fill="#333">SearchMemberAsync()</text>
+
+    <line x1="670" y1="390" x2="860" y2="390" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="765" y="385" font-size="11" fill="#333">GetMemberAsync()</text>
+
+    <line x1="860" y1="410" x2="1050" y2="410" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowhead-db)"/>
+    <text x="955" y="405" font-size="11" fill="#3b82f6">SELECT * FROM Members</text>
+
+    <!-- 返回會員資料 -->
+    <line x1="1050" y1="435" x2="860" y2="435" stroke="#22c55e" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead-success)"/>
+    <text x="955" y="430" font-size="10" fill="#22c55e">Member Data</text>
+
+    <line x1="860" y1="450" x2="670" y2="450" stroke="#22c55e" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead-success)"/>
+    <line x1="670" y1="465" x2="480" y2="465" stroke="#22c55e" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead-success)"/>
+    <line x1="480" y1="480" x2="290" y2="480" stroke="#22c55e" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead-success)"/>
+    <line x1="290" y1="495" x2="110" y2="495" stroke="#22c55e" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead-success)"/>
+    <text x="200" y="490" font-size="10" fill="#22c55e">顯示會員資料</text>
+
+    <!-- 2. 載入可兌換範本 -->
+    <line x1="290" y1="520" x2="480" y2="520" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="385" y="515" font-size="11" fill="#333">2. GET /GetActiveVoucherTemplates</text>
+
+    <line x1="480" y1="540" x2="670" y2="540" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <line x1="670" y1="560" x2="860" y2="560" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <line x1="860" y1="580" x2="1050" y2="580" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowhead-db)"/>
+    <text x="900" y="575" font-size="10" fill="#3b82f6">SELECT * FROM VoucherTemplates WHERE IsActive=1</text>
+
+    <line x1="1050" y1="600" x2="290" y2="600" stroke="#22c55e" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead-success)"/>
+    <text x="670" y="595" font-size="10" fill="#22c55e">返回範本列表</text>
+
+    <!-- 3. 點擊兌換按鈕 -->
+    <line x1="110" y1="630" x2="290" y2="630" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="200" y="625" font-size="11" fill="#333">3. 點擊「立即兌換」</text>
+
+    <rect x="280" y="645" width="120" height="30" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+    <text x="340" y="665" font-size="10" text-anchor="middle" fill="#92400e">exchangeVoucher()</text>
+
+    <line x1="290" y1="690" x2="480" y2="690" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="385" y="685" font-size="11" fill="#333">POST /ExchangeVoucher</text>
+
+    <line x1="480" y1="710" x2="670" y2="710" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="575" y="705" font-size="10" fill="#333">ExchangeVoucherAsync()</text>
+
+    <!-- Service 層驗證 -->
+    <rect x="660" y="730" width="130" height="80" rx="4" fill="#f3e8ff" stroke="#a855f7"/>
+    <text x="725" y="750" font-size="10" text-anchor="middle" fill="#6b21a8" font-weight="bold">驗證邏輯</text>
+    <text x="725" y="765" font-size="9" text-anchor="middle" fill="#6b21a8">✓ 檢查會員點數</text>
+    <text x="725" y="780" font-size="9" text-anchor="middle" fill="#6b21a8">✓ 檢查範本有效性</text>
+    <text x="725" y="795" font-size="9" text-anchor="middle" fill="#6b21a8">✓ 計算有效期限</text>
+
+    <line x1="670" y1="825" x2="860" y2="825" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="765" y="820" font-size="10" fill="#333">IssueMemberVoucherAsync()</text>
+
+    <!-- Repository 執行 -->
+    <line x1="860" y1="845" x2="1050" y2="845" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowhead-db)"/>
+    <text x="955" y="840" font-size="10" fill="#3b82f6">BEGIN TRANSACTION</text>
+
+    <line x1="860" y1="865" x2="1050" y2="865" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowhead-db)"/>
+    <text x="900" y="860" font-size="9" fill="#3b82f6">INSERT INTO MemberVouchers (生成券號、設定過期日)</text>
+
+    <line x1="860" y1="885" x2="1050" y2="885" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowhead-db)"/>
+    <text x="955" y="880" font-size="9" fill="#3b82f6">UPDATE Members SET CurrentPoints -= cost</text>
+
+    <line x1="860" y1="905" x2="1050" y2="905" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowhead-db)"/>
+    <text x="955" y="900" font-size="9" fill="#3b82f6">INSERT INTO PointTransactions (扣點記錄)</text>
+
+    <line x1="860" y1="925" x2="1050" y2="925" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowhead-db)"/>
+    <text x="955" y="920" font-size="10" fill="#3b82f6">COMMIT</text>
+
+    <!-- 成功返回 -->
+    <line x1="1050" y1="945" x2="110" y2="945" stroke="#22c55e" stroke-width="3" stroke-dasharray="3,3" marker-end="url(#arrowhead-success)"/>
+    <text x="580" y="940" font-size="11" fill="#22c55e" font-weight="bold">✅ 兌換成功！重新載入抵用券列表</text>
+
+    <!-- 方式2：手動發放 -->
+    <rect x="40" y="980" width="1280" height="40" rx="6" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+    <text x="50" y="1005" font-size="14" font-weight="bold" fill="#166534">🎯 方式2：手動發放抵用券</text>
+
+    <line x1="110" y1="1040" x2="290" y2="1040" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="200" y="1035" font-size="11" fill="#333">選擇範本、填寫資料、點擊「發放券」</text>
+
+    <line x1="290" y1="1060" x2="480" y2="1060" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="385" y="1055" font-size="11" fill="#333">POST /IssueVoucher [FromBody]</text>
+
+    <line x1="480" y1="1080" x2="670" y2="1080" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <line x1="670" y1="1100" x2="860" y2="1100" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <line x1="860" y1="1120" x2="1050" y2="1120" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowhead-db)"/>
+    <text x="955" y="1115" font-size="10" fill="#3b82f6">INSERT INTO MemberVouchers</text>
+
+    <line x1="1050" y1="1140" x2="110" y2="1140" stroke="#22c55e" stroke-width="3" stroke-dasharray="3,3" marker-end="url(#arrowhead-success)"/>
+    <text x="580" y="1135" font-size="11" fill="#22c55e" font-weight="bold">✅ 發放成功！</text>
+
+    <!-- 方式3：活動贈送（待開發） -->
+    <rect x="40" y="1170" width="1280" height="40" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5,5"/>
+    <text x="50" y="1195" font-size="14" font-weight="bold" fill="#6b7280">🎁 方式3：活動贈送（系統自動，待開發）</text>
+  </g>
+
+  <!-- ========== 第二階段：使用抵用券 ========== -->
+  <g id="phase2">
+    <rect x="30" y="1230" width="1290" height="50" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="3"/>
+    <text x="700" y="1260" font-size="18" font-weight="bold" text-anchor="middle" fill="#166534">
+      ✅ 第二階段：使用抵用券（2種方式）
+    </text>
+
+    <!-- 方式A：手動使用（已完成） -->
+    <rect x="40" y="1300" width="1280" height="40" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+    <text x="50" y="1325" font-size="14" font-weight="bold" fill="#1e40af">✅ 方式A：手動使用（Points 頁面）</text>
+
+    <line x1="110" y1="1360" x2="290" y2="1360" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="200" y="1355" font-size="11" fill="#333">點擊「✅ 使用」按鈕</text>
+
+    <rect x="280" y="1375" width="100" height="30" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+    <text x="330" y="1395" font-size="10" text-anchor="middle" fill="#92400e">useVoucher()</text>
+
+    <line x1="290" y1="1420" x2="480" y2="1420" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="385" y="1415" font-size="11" fill="#333">POST /UseVoucher [FromBody]</text>
+
+    <line x1="480" y1="1440" x2="670" y2="1440" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="575" y="1435" font-size="10" fill="#333">UseVoucherAsync()</text>
+
+    <rect x="660" y="1460" width="130" height="65" rx="4" fill="#f3e8ff" stroke="#a855f7"/>
+    <text x="725" y="1475" font-size="10" text-anchor="middle" fill="#6b21a8" font-weight="bold">驗證</text>
+    <text x="725" y="1490" font-size="9" text-anchor="middle" fill="#6b21a8">✓ 狀態=可用</text>
+    <text x="725" y="1505" font-size="9" text-anchor="middle" fill="#6b21a8">✓ 未過期</text>
+    <text x="725" y="1520" font-size="9" text-anchor="middle" fill="#6b21a8">✓ 無 SaleId</text>
+
+    <line x1="670" y1="1540" x2="860" y2="1540" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <line x1="860" y1="1560" x2="1050" y2="1560" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowhead-db)"/>
+    <text x="900" y="1555" font-size="9" fill="#3b82f6">UPDATE MemberVouchers SET Status=2, UsedAt=NOW()</text>
+
+    <line x1="1050" y1="1580" x2="110" y2="1580" stroke="#22c55e" stroke-width="3" stroke-dasharray="3,3" marker-end="url(#arrowhead-success)"/>
+    <text x="580" y="1575" font-size="11" fill="#22c55e" font-weight="bold">✅ 使用成功！抵用券變為「已使用」</text>
+
+    <!-- 方式B：POS 結帳（待開發） -->
+    <rect x="40" y="1610" width="1280" height="40" rx="6" fill="#fed7aa" stroke="#f97316" stroke-width="2" stroke-dasharray="5,5"/>
+    <text x="50" y="1635" font-size="14" font-weight="bold" fill="#9a3412">🛒 方式B：POS 結帳使用（待開發）</text>
+
+    <line x1="110" y1="1670" x2="1240" y2="1670" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead)"/>
+    <text x="675" y="1665" font-size="11" fill="#6b7280">選擇商品 → 選擇抵用券 → 計算折扣 → 結帳</text>
+
+    <line x1="1240" y1="1690" x2="480" y2="1690" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead)"/>
+    <text x="860" y="1685" font-size="10" fill="#6b7280">POST /Checkout (含 SaleId, DiscountAmount)</text>
+
+    <line x1="480" y1="1710" x2="1050" y2="1710" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead)"/>
+    <text x="765" y="1705" font-size="9" fill="#6b7280">更新 Status=2 + 寫入 VoucherUsageHistory</text>
+  </g>
+
+  <!-- ========== 第三階段：其他操作 ========== -->
+  <g id="phase3">
+    <rect x="30" y="1750" width="1290" height="50" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="3"/>
+    <text x="700" y="1780" font-size="18" font-weight="bold" text-anchor="middle" fill="#991b1b">
+      🗑️ 第三階段：其他操作
+    </text>
+
+    <!-- 作廢 -->
+    <rect x="40" y="1820" width="620" height="40" rx="6" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="50" y="1845" font-size="14" font-weight="bold" fill="#991b1b">🗑️ 作廢抵用券</text>
+
+    <line x1="110" y1="1880" x2="290" y2="1880" stroke="#ef4444" stroke-width="2" marker-end="url(#arrowhead-error)"/>
+    <text x="200" y="1875" font-size="11" fill="#ef4444">點擊「🗑️ 作廢」</text>
+
+    <line x1="290" y1="1900" x2="480" y2="1900" stroke="#ef4444" stroke-width="2" marker-end="url(#arrowhead-error)"/>
+    <text x="385" y="1895" font-size="11" fill="#ef4444">POST /VoidVoucher</text>
+
+    <line x1="480" y1="1920" x2="1050" y2="1920" stroke="#ef4444" stroke-width="2" marker-end="url(#arrowhead-error)"/>
+    <text x="765" y="1915" font-size="10" fill="#ef4444">SET Status=4 (已作廢)</text>
+
+    <!-- 過期 -->
+    <rect x="700" y="1820" width="620" height="40" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <text x="710" y="1845" font-size="14" font-weight="bold" fill="#92400e">⏰ 自動過期（排程任務，待開發）</text>
+
+    <line x1="1050" y1="1880" x2="1050" y2="1920" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="1060" y="1900" font-size="10" fill="#92400e">定時檢查 ExpiryDate</text>
+  </g>
+
+  <!-- 圖例 -->
+  <g id="legend">
+    <rect x="30" y="1960" width="1290" height="30" rx="6" fill="#f9fafb" stroke="#d1d5db"/>
+    <text x="40" y="1980" font-size="12" font-weight="bold" fill="#1f2937">圖例：</text>
+
+    <line x1="120" y1="1975" x2="170" y2="1975" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="180" y="1980" font-size="11" fill="#333">請求</text>
+
+    <line x1="240" y1="1975" x2="290" y2="1975" stroke="#22c55e" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead-success)"/>
+    <text x="300" y="1980" font-size="11" fill="#22c55e">成功回應</text>
+
+    <line x1="380" y1="1975" x2="430" y2="1975" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowhead-db)"/>
+    <text x="440" y="1980" font-size="11" fill="#3b82f6">資料庫操作</text>
+
+    <line x1="550" y1="1975" x2="600" y2="1975" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3,3"/>
+    <text x="610" y="1980" font-size="11" fill="#6b7280">待開發</text>
+
+    <rect x="710" y="1965" width="80" height="20" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+    <text x="750" y="1979" font-size="10" text-anchor="middle" fill="#92400e">前端函數</text>
+
+    <rect x="810" y="1965" width="80" height="20" rx="4" fill="#f3e8ff" stroke="#a855f7"/>
+    <text x="850" y="1979" font-size="10" text-anchor="middle" fill="#6b21a8">驗證邏輯</text>
+  </g>
+
+</svg>

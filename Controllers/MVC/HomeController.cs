@@ -9,12 +9,14 @@ namespace Reward.Controllers.MVC
         private readonly IMemberService _memberService;
         private readonly ILoyaltyCardService _loyaltyCardService;
         private readonly IPointReasonTemplateService _pointReasonTemplateService;
+        private readonly IVoucherService _voucherService;
 
-        public HomeController(IMemberService memberService, ILoyaltyCardService loyaltyCardService, IPointReasonTemplateService pointReasonTemplateService)
+        public HomeController(IMemberService memberService, ILoyaltyCardService loyaltyCardService, IPointReasonTemplateService pointReasonTemplateService, IVoucherService voucherService)
         {
             _memberService = memberService;
             _loyaltyCardService = loyaltyCardService;
             _pointReasonTemplateService = pointReasonTemplateService;
+            _voucherService = voucherService;
         }
 
         public IActionResult Index()
@@ -1232,6 +1234,297 @@ namespace Reward.Controllers.MVC
         public class DeleteMemberRequest
         {
             public int Id { get; set; }
+        }
+
+        // ==================== 抵用券相關 Actions ====================
+
+        /// <summary>
+        /// 抵用券管理頁面
+        /// </summary>
+        public IActionResult VoucherManagement()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// 取得會員抵用券列表
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> GetMemberVouchers(string memberIdentifier)
+        {
+            try
+            {
+                var result = await _voucherService.GetMemberVouchersAsync(memberIdentifier);
+                return Json(new
+                {
+                    success = result.Success,
+                    data = result.Data,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"查詢會員抵用券時發生錯誤: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 取得啟用中的抵用券範本(供兌換用)
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> GetActiveVoucherTemplates()
+        {
+            try
+            {
+                var result = await _voucherService.GetActiveVoucherTemplatesAsync();
+                return Json(new
+                {
+                    success = result.Success,
+                    data = result.Data,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"查詢抵用券範本時發生錯誤: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 點數兌換抵用券
+        /// </summary>
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> ExchangeVoucher([FromBody] ExchangeVoucherRequest request)
+        {
+            try
+            {
+                if (request == null || string.IsNullOrEmpty(request.MemberIdentifier))
+                {
+                    return Json(new { success = false, message = "會員識別碼不能為空" });
+                }
+
+                var result = await _voucherService.ExchangeVoucherAsync(request);
+                return Json(new
+                {
+                    success = result.Success,
+                    data = result.Data,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"兌換抵用券時發生錯誤: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 手動發放抵用券
+        /// </summary>
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> IssueVoucher([FromBody] IssueVoucherRequest request)
+        {
+            try
+            {
+                if (request == null || string.IsNullOrEmpty(request.MemberIdentifier))
+                {
+                    return Json(new { success = false, message = "會員識別碼不能為空" });
+                }
+
+                var result = await _voucherService.IssueVoucherAsync(request);
+                return Json(new
+                {
+                    success = result.Success,
+                    data = result.Data,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"發放抵用券時發生錯誤: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 作廢抵用券
+        /// </summary>
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> VoidVoucher([FromBody] VoidVoucherRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return Json(new { success = false, message = "請求資料不能為空" });
+                }
+
+                var result = await _voucherService.VoidVoucherAsync(request);
+                return Json(new
+                {
+                    success = result.Success,
+                    data = result.Data,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"作廢抵用券時發生錯誤: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 使用抵用券
+        /// </summary>
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> UseVoucher([FromBody] UseVoucherRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return Json(new { success = false, message = "請求資料不能為空" });
+                }
+
+                var result = await _voucherService.UseVoucherAsync(request);
+                return Json(new
+                {
+                    success = result.Success,
+                    data = result.Data,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"使用抵用券時發生錯誤: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 取得抵用券範本列表(管理用)
+        /// </summary>
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> GetVoucherTemplates(VoucherTemplateSearchDto searchDto)
+        {
+            try
+            {
+                searchDto ??= new VoucherTemplateSearchDto();
+                var result = await _voucherService.GetVoucherTemplatesAsync(searchDto);
+                return Json(new
+                {
+                    success = result.Success,
+                    data = result.Data,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"查詢抵用券範本時發生錯誤: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 取得單一抵用券範本
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> GetVoucherTemplate(int id)
+        {
+            try
+            {
+                var result = await _voucherService.GetVoucherTemplateByIdAsync(id);
+                return Json(new
+                {
+                    success = result.Success,
+                    data = result.Data,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"查詢抵用券範本時發生錯誤: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 建立抵用券範本
+        /// </summary>
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> CreateVoucherTemplate(CreateVoucherTemplateDto dto)
+        {
+            try
+            {
+                if (dto == null)
+                {
+                    return Json(new { success = false, message = "範本資料不能為空" });
+                }
+
+                var result = await _voucherService.CreateVoucherTemplateAsync(dto, "Admin");
+                return Json(new
+                {
+                    success = result.Success,
+                    data = result.Data,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"建立抵用券範本時發生錯誤: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 更新抵用券範本
+        /// </summary>
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> UpdateVoucherTemplate(int id, UpdateVoucherTemplateDto dto)
+        {
+            try
+            {
+                if (dto == null)
+                {
+                    return Json(new { success = false, message = "範本資料不能為空" });
+                }
+
+                var result = await _voucherService.UpdateVoucherTemplateAsync(id, dto, "Admin");
+                return Json(new
+                {
+                    success = result.Success,
+                    data = result.Data,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"更新抵用券範本時發生錯誤: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 刪除抵用券範本
+        /// </summary>
+        [HttpPost]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        public async Task<IActionResult> DeleteVoucherTemplate(int id)
+        {
+            try
+            {
+                var result = await _voucherService.DeleteVoucherTemplateAsync(id);
+                return Json(new
+                {
+                    success = result.Success,
+                    data = result.Data,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"刪除抵用券範本時發生錯誤: {ex.Message}" });
+            }
         }
     }
 }
