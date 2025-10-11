@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全新點數管理介面 - 雛形</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary-color: #10b981;
+            --danger-color: #ef4444;
+            --bg-color: #f3f4f6;
+            --sidebar-bg: #1f2937;
+            --text-light: #f9fafb;
+            --text-dark: #111827;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .main-header {
+            background-color: var(--card-bg);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            z-index: 10;
+        }
+
+        .member-search-bar {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .member-search-bar input {
+            flex-grow: 1;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+        }
+         .member-search-bar input:focus {
+            outline: 2px solid var(--primary-color);
+            border-color: transparent;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+        
+        .main-content {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: var(--text-light);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s ease;
+        }
+        
+        .member-profile {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1rem;
+            border: 3px solid #6366f1;
+        }
+
+        .member-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .member-id {
+            font-size: 0.875rem;
+            color: #9ca3af;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            color: #d1d5db;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+
+        .sidebar-nav a:hover {
+            background-color: #374151;
+            color: var(--text-light);
+        }
+
+        .sidebar-nav a.active {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .page-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .card-link {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        /* Specific card styles */
+        .points-card .value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--secondary-color);
+            text-align: center;
+            margin: 1rem 0;
+        }
+        .points-card .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .btn-success { background-color: var(--secondary-color); color: white; }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+
+        .activity-feed .item {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .activity-feed .item:last-child { border-bottom: none; }
+        .activity-feed .icon { font-size: 1.25rem; }
+        .activity-feed .details { flex-grow: 1; }
+        .activity-feed .action { font-weight: 500; }
+        .activity-feed .timestamp { font-size: 0.875rem; color: var(--text-muted); }
+
+        /* Placeholder for when no member is selected */
+        .placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            color: var(--text-muted);
+        }
+        .placeholder-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        .placeholder-text {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="member-search-bar">
+            <input type="text" id="searchInput" placeholder="輸入姓名、電話或會員代碼...">
+            <button class="btn btn-primary" onclick="searchMember()">🔍 搜尋會員</button>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <aside class="sidebar" id="sidebar" style="display: none;">
+            <div class="member-profile">
+                <div class="member-avatar" id="memberAvatar">文</div>
+                <div class="member-name" id="memberName">王小明</div>
+                <div class="member-id" id="memberCode">A0001</div>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#" class="active">📊 總覽</a></li>
+                    <li><a href="#">💰 點數操作</a></li>
+                    <li><a href="#">🎫 集點卡</a></li>
+                    <li><a href="#">🎁 抵用券</a></li>
+                    <li><a href="#">📋 歷史紀錄</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <div class="content-area" id="contentArea">
+            <div class="placeholder" id="placeholder">
+                <div class="placeholder-icon">👋</div>
+                <h2 class="placeholder-text">歡迎使用點數管理系統</h2>
+                <p>請從上方搜尋框開始查詢會員</p>
+            </div>
+
+            <div id="memberDashboard" style="display: none;">
+                <h1 class="page-title">會員總覽</h1>
+                <div class="grid-container">
+                    <!-- 點數卡片 -->
+                    <div class="card points-card">
+                        <div class="card-header">
+                            <h2 class="card-title">目前點數</h2>
+                        </div>
+                        <div class="value">1,250</div>
+                        <div class="actions">
+                            <button class="btn btn-success">➕ 快速加點</button>
+                            <button class="btn btn-danger">➖ 使用/扣點</button>
+                        </div>
+                    </div>
+
+                    <!-- 集點卡卡片 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">進行中的集點卡</h2>
+                            <a href="#" class="card-link">查看全部</a>
+                        </div>
+                        <div>
+                            <p><strong>冬季飲品賞:</strong> 8 / 10 點</p>
+                            <p><strong>午間套餐卡:</strong> 3 / 5 點</p>
+                        </div>
+                    </div>
+
+                    <!-- 抵用券卡片 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">可用的抵用券</h2>
+                            <a href="#" class="card-link">查看全部</a>
+                        </div>
+                        <div>
+                            <p><strong>$50 現金抵用券</strong> (剩 3 天到期)</p>
+                            <p><strong>大杯美式兌換券</strong> (剩 15 天到期)</p>
+                        </div>
+                    </div>
+
+                    <!-- 最近活動卡片 -->
+                    <div class="card" style="grid-column: 1 / -1;">
+                        <div class="card-header">
+                            <h2 class="card-title">最近活動紀錄</h2>
+                            <a href="#" class="card-link">查看全部</a>
+                        </div>
+                        <div class="activity-feed">
+                            <div class="item">
+                                <div class="icon">➕</div>
+                                <div class="details">
+                                    <div class="action">消費累積: +50 點</div>
+                                    <div class="timestamp">今天下午 2:30</div>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="icon">🎫</div>
+                                <div class="details">
+                                    <div class="action">蓋章: 冬季飲品賞 +1</div>
+                                    <div class="timestamp">昨天上午 11:10</div>
+                                </div>
+                            </div>
+                             <div class="item">
+                                <div class="icon">➖</div>
+                                <div class="details">
+                                    <div class="action">點數兌換: -300 點</div>
+                                    <div class="timestamp">3 天前</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 這是用於演示的簡單腳本
+        function searchMember() {
+            // 模擬找到會員
+            document.getElementById('placeholder').style.display = 'none';
+            document.getElementById('sidebar').style.display = 'flex';
+            document.getElementById('memberDashboard').style.display = 'block';
+
+            // 填充假資料
+            const name = "王大明";
+            document.getElementById('memberName').textContent = name;
+            document.getElementById('memberAvatar').textContent = name.charAt(0);
+            document.getElementById('memberCode').textContent = "A0028";
+        }
+    </script>
+
+</body>
+</html>

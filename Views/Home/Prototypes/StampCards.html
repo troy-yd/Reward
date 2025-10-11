@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>集點卡管理 - 點數管理系統</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --success: #28a745;
+            --warning: #f59e0b;
+            --bg: #f5f7fa;
+            --card-bg: white;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg);
+            line-height: 1.6;
+        }
+
+        /* 導航列 */
+        .navigation {
+            background: linear-gradient(135deg, var(--primary) 0%, #764ba2 100%);
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-item {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .nav-item.active {
+            background: white;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        /* 會員資訊固定區 */
+        .member-info-bar {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .member-basic {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .member-stats {
+            font-size: 18px;
+        }
+
+        .btn-change {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-change:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* 主要佈局 */
+        .cards-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+
+        /* 左側：集點卡列表 */
+        .cards-sidebar {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            height: fit-content;
+        }
+
+        .cards-sidebar h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .btn-new-card {
+            width: 100%;
+            padding: 15px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .btn-new-card:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .card-list-item {
+            padding: 15px;
+            background: #f9fafb;
+            border-left: 4px solid var(--success);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .card-list-item:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .card-list-item.selected {
+            background: var(--primary);
+            color: white;
+            border-left-color: var(--primary);
+        }
+
+        .card-list-item.completed {
+            border-left-color: var(--warning);
+            opacity: 0.7;
+        }
+
+        .card-list-name {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .card-list-progress {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .card-list-item.selected .card-list-progress {
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* 右側：集點卡展示 */
+        .card-display {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-size: 32px;
+            font-weight: 900;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .card-progress-bar {
+            background: #e1e5e9;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .card-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, #10b981 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .card-progress-text {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        /* 集點格子 */
+        .stamp-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stamp-cell {
+            aspect-ratio: 1;
+            background: #f9fafb;
+            border: 3px dashed #d1d5db;
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .stamp-cell:hover {
+            background: #e1e5e9;
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .stamp-cell.stamped {
+            background: linear-gradient(135deg, var(--success) 0%, #10b981 100%);
+            border: 3px solid var(--success);
+            color: white;
+        }
+
+        .stamp-cell.stamped:hover {
+            transform: scale(1.02);
+        }
+
+        .stamp-number {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .stamp-cell.stamped .stamp-number {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .stamp-icon {
+            font-size: 48px;
+        }
+
+        .stamp-date {
+            font-size: 11px;
+            color: rgba(255,255,255,0.9);
+            margin-top: 5px;
+        }
+
+        /* 操作按鈕區 */
+        .card-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        /* 空狀態 */
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        /* 完成狀態 */
+        .completed-badge {
+            display: inline-block;
+            background: var(--warning);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-left: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 導航列 -->
+    <nav class="navigation">
+        <a href="MemberLookup.html" class="nav-item">📋 會員查詢</a>
+        <a href="PointsOperation.html" class="nav-item">💰 點數操作</a>
+        <a href="#" class="nav-item active">🎫 集點卡</a>
+        <a href="Vouchers.html" class="nav-item">🎁 抵用券</a>
+        <a href="#" class="nav-item">🏠 返回首頁</a>
+    </nav>
+
+    <div class="container">
+        <!-- 會員資訊固定區 -->
+        <div class="member-info-bar">
+            <div class="member-basic">
+                👤 張小明 (A0001) | 📞 0912-345-678
+            </div>
+            <div class="member-stats">
+                🎫 進行中集點卡: 3 張
+            </div>
+            <button class="btn-change">切換會員</button>
+        </div>
+
+        <!-- 主要佈局 -->
+        <div class="cards-layout">
+            <!-- 左側：集點卡列表 -->
+            <div class="cards-sidebar">
+                <h3>📋 我的集點卡</h3>
+                <button class="btn-new-card">➕ 新增集點卡</button>
+
+                <div class="card-list-item selected">
+                    <div class="card-list-name">🍵 飲品集點卡</div>
+                    <div class="card-list-progress">進度: 6/10</div>
+                </div>
+
+                <div class="card-list-item">
+                    <div class="card-list-name">🍱 便當集點卡</div>
+                    <div class="card-list-progress">進度: 3/8</div>
+                </div>
+
+                <div class="card-list-item">
+                    <div class="card-list-name">☕ 咖啡集點卡</div>
+                    <div class="card-list-progress">進度: 9/12</div>
+                </div>
+
+                <div class="card-list-item completed">
+                    <div class="card-list-name">🎂 甜點集點卡</div>
+                    <div class="card-list-progress">已完成 ✓</div>
+                </div>
+            </div>
+
+            <!-- 右側：集點卡展示 -->
+            <div class="card-display">
+                <div class="card-header">
+                    <div class="card-title">🍵 飲品集點卡</div>
+                    <div class="card-description">
+                        集滿 10 個章即可兌換一杯免費飲料
+                    </div>
+
+                    <div class="card-progress-bar">
+                        <div class="card-progress-fill" style="width: 60%;">
+                            60%
+                        </div>
+                    </div>
+                    <div class="card-progress-text">
+                        已集 6 / 10 格 - 還差 4 格即可兌換!
+                    </div>
+                </div>
+
+                <!-- 集點格子 -->
+                <div class="stamp-grid">
+                    <div class="stamp-cell stamped">
+                        <div class="stamp-number">#1</div>
+                        <div class="stamp-icon">✓</div>
+                        <div class="stamp-date">01/10</div>
+                    </div>
+                    <div class="stamp-cell stamped">
+                        <div class="stamp-number">#2</div>
+                        <div class="stamp-icon">✓</div>
+                        <div class="stamp-date">01/12</div>
+                    </div>
+                    <div class="stamp-cell stamped">
+                        <div class="stamp-number">#3</div>
+                        <div class="stamp-icon">✓</div>
+                        <div class="stamp-date">01/13</div>
+                    </div>
+                    <div class="stamp-cell stamped">
+                        <div class="stamp-number">#4</div>
+                        <div class="stamp-icon">✓</div>
+                        <div class="stamp-date">01/14</div>
+                    </div>
+                    <div class="stamp-cell stamped">
+                        <div class="stamp-number">#5</div>
+                        <div class="stamp-icon">✓</div>
+                        <div class="stamp-date">01/15</div>
+                    </div>
+                    <div class="stamp-cell stamped">
+                        <div class="stamp-number">#6</div>
+                        <div class="stamp-icon">✓</div>
+                        <div class="stamp-date">01/16</div>
+                    </div>
+                    <div class="stamp-cell">
+                        <div class="stamp-number">#7</div>
+                        <div class="stamp-icon">☆</div>
+                    </div>
+                    <div class="stamp-cell">
+                        <div class="stamp-number">#8</div>
+                        <div class="stamp-icon">☆</div>
+                    </div>
+                    <div class="stamp-cell">
+                        <div class="stamp-number">#9</div>
+                        <div class="stamp-icon">☆</div>
+                    </div>
+                    <div class="stamp-cell">
+                        <div class="stamp-number">#10</div>
+                        <div class="stamp-icon">🎁</div>
+                    </div>
+                </div>
+
+                <!-- 操作按鈕 -->
+                <div class="card-actions">
+                    <button class="btn btn-success">➕ 蓋章</button>
+                    <button class="btn btn-warning">↩️ 取消最後一格</button>
+                    <button class="btn btn-primary">📋 查看歷史</button>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px; color: #999; font-size: 14px;">
+                    💡 提示：點擊空白格子也可以直接蓋章
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 示範用 JavaScript
+        const stampCells = document.querySelectorAll('.stamp-cell:not(.stamped)');
+
+        stampCells.forEach(cell => {
+            cell.addEventListener('click', () => {
+                if (confirm('確定要在此格蓋章嗎?')) {
+                    cell.classList.add('stamped');
+                    cell.querySelector('.stamp-icon').textContent = '✓';
+
+                    const date = new Date();
+                    const dateStr = `${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}`;
+
+                    const dateDiv = document.createElement('div');
+                    dateDiv.className = 'stamp-date';
+                    dateDiv.textContent = dateStr;
+                    cell.appendChild(dateDiv);
+
+                    // 更新進度
+                    const stamped = document.querySelectorAll('.stamp-cell.stamped').length;
+                    const total = document.querySelectorAll('.stamp-cell').length;
+                    const percentage = (stamped / total * 100).toFixed(0);
+
+                    document.querySelector('.card-progress-fill').style.width = `${percentage}%`;
+                    document.querySelector('.card-progress-fill').textContent = `${percentage}%`;
+                    document.querySelector('.card-progress-text').textContent =
+                        `已集 ${stamped} / ${total} 格 - 還差 ${total - stamped} 格即可兌換!`;
+                }
+            });
+        });
+
+        // 列表切換
+        const listItems = document.querySelectorAll('.card-list-item');
+        listItems.forEach(item => {
+            item.addEventListener('click', () => {
+                listItems.forEach(i => i.classList.remove('selected'));
+                item.classList.add('selected');
+            });
+        });
+
+        console.log('集點卡管理頁面已載入');
+    </script>
+</body>
+</html>
