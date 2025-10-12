@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>會員管理 - 管理後台</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --success: #28a745;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --info: #3498db;
+            --bg: #f5f7fa;
+            --card-bg: white;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg);
+            line-height: 1.6;
+        }
+
+        /* 導航列 */
+        .admin-navigation {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            padding: 0;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-left {
+            display: flex;
+        }
+
+        .nav-item {
+            padding: 18px 25px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border-bottom-color: var(--warning);
+        }
+
+        .nav-right {
+            padding: 0 20px;
+        }
+
+        .btn-back {
+            padding: 10px 20px;
+            background: var(--warning);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-back:hover {
+            background: #d97706;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* 頁面標題 */
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        /* 搜尋與篩選區 */
+        .filter-panel {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #bd2130;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        /* 表格區 */
+        .table-panel {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* 分頁 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .page-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .page-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 25px;
+            border-radius: var(--radius) var(--radius) 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .required {
+            color: var(--danger);
+        }
+
+        .modal-footer {
+            padding: 20px 25px;
+            border-top: 1px solid #ecf0f1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 導航列 -->
+    <nav class="admin-navigation">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="Admin-Dashboard.html" class="nav-item">📊 儀表板</a>
+                <a href="Admin-Members.html" class="nav-item active">👥 會員管理</a>
+                <a href="Admin-Settings.html" class="nav-item">⚙️ 系統設定</a>
+                <a href="Admin-Reports.html" class="nav-item">📈 數據報表</a>
+            </div>
+            <div class="nav-right">
+                <a href="MemberLookup.html" class="btn-back">🏠 返回店員介面</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 頁面標題 -->
+        <div class="page-header">
+            <h1>👥 會員管理</h1>
+        </div>
+
+        <!-- 搜尋與篩選 -->
+        <div class="filter-panel">
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>關鍵字搜尋</label>
+                    <input type="text" placeholder="姓名 / 電話 / 會員代碼">
+                </div>
+                <div class="filter-group">
+                    <label>會員狀態</label>
+                    <select>
+                        <option>全部</option>
+                        <option>啟用</option>
+                        <option>停用</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>點數範圍</label>
+                    <select>
+                        <option>全部</option>
+                        <option>0-50</option>
+                        <option>51-100</option>
+                        <option>101-200</option>
+                        <option>200+</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>註冊日期</label>
+                    <input type="date">
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary">🔍 搜尋</button>
+                <button class="btn btn-secondary">🔄 重置</button>
+            </div>
+        </div>
+
+        <!-- 會員列表 -->
+        <div class="table-panel">
+            <div class="table-header">
+                <div class="table-title">會員列表 (共 1,234 筆)</div>
+                <button class="btn btn-success" onclick="openCreateModal()">➕ 新增會員</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>會員代碼</th>
+                            <th>姓名</th>
+                            <th>電話</th>
+                            <th>Email</th>
+                            <th>目前點數</th>
+                            <th>狀態</th>
+                            <th>註冊日期</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>A0001</td>
+                            <td>張小明</td>
+                            <td>0912-345-678</td>
+                            <td>ming@example.com</td>
+                            <td>120</td>
+                            <td><span class="status-badge active">啟用</span></td>
+                            <td>2024-01-15</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm" onclick="viewMember()">👁️ 檢視</button>
+                                <button class="btn btn-warning btn-sm" onclick="editMember()">✏️ 編輯</button>
+                                <button class="btn btn-danger btn-sm" onclick="deactivateMember()">🗑️ 停用</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>A0002</td>
+                            <td>李小華</td>
+                            <td>0923-456-789</td>
+                            <td>hua@example.com</td>
+                            <td>85</td>
+                            <td><span class="status-badge active">啟用</span></td>
+                            <td>2024-01-14</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm">👁️ 檢視</button>
+                                <button class="btn btn-warning btn-sm">✏️ 編輯</button>
+                                <button class="btn btn-danger btn-sm">🗑️ 停用</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>A0003</td>
+                            <td>王大美</td>
+                            <td>0934-567-890</td>
+                            <td>mei@example.com</td>
+                            <td>200</td>
+                            <td><span class="status-badge active">啟用</span></td>
+                            <td>2024-01-13</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm">👁️ 檢視</button>
+                                <button class="btn btn-warning btn-sm">✏️ 編輯</button>
+                                <button class="btn btn-danger btn-sm">🗑️ 停用</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>A0004</td>
+                            <td>陳大偉</td>
+                            <td>0945-678-901</td>
+                            <td>wei@example.com</td>
+                            <td>45</td>
+                            <td><span class="status-badge inactive">停用</span></td>
+                            <td>2024-01-10</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm">👁️ 檢視</button>
+                                <button class="btn btn-success btn-sm">✅ 啟用</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分頁 -->
+            <div class="pagination">
+                <button class="page-btn">« 上一頁</button>
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">3</button>
+                <button class="page-btn">...</button>
+                <button class="page-btn">25</button>
+                <button class="page-btn">下一頁 »</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增會員 Modal -->
+    <div id="createModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">➕ 新增會員</div>
+                <span class="close" onclick="closeCreateModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>會員姓名 <span class="required">*</span></label>
+                    <input type="text" placeholder="請輸入姓名">
+                </div>
+                <div class="form-group">
+                    <label>電話號碼 <span class="required">*</span></label>
+                    <input type="tel" placeholder="請輸入手機號碼">
+                </div>
+                <div class="form-group">
+                    <label>電子信箱</label>
+                    <input type="email" placeholder="請輸入 Email">
+                </div>
+                <div class="form-group">
+                    <label>初始點數</label>
+                    <input type="number" value="0" min="0">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeCreateModal()">取消</button>
+                <button class="btn btn-success">✅ 建立會員</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 編輯會員 Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">✏️ 編輯會員</div>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>會員姓名 <span class="required">*</span></label>
+                    <input type="text" value="張小明">
+                </div>
+                <div class="form-group">
+                    <label>電話號碼 <span class="required">*</span></label>
+                    <input type="tel" value="0912-345-678" disabled style="background: #f0f0f0;">
+                    <small style="color: #999;">電話號碼不可修改</small>
+                </div>
+                <div class="form-group">
+                    <label>電子信箱</label>
+                    <input type="email" value="ming@example.com">
+                </div>
+                <div class="form-group">
+                    <label>會員狀態</label>
+                    <select>
+                        <option selected>啟用</option>
+                        <option>停用</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditModal()">取消</button>
+                <button class="btn btn-warning">💾 更新資料</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openCreateModal() {
+            document.getElementById('createModal').style.display = 'block';
+        }
+
+        function closeCreateModal() {
+            document.getElementById('createModal').style.display = 'none';
+        }
+
+        function editMember() {
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        function viewMember() {
+            alert('開啟會員詳細資訊頁面');
+        }
+
+        function deactivateMember() {
+            if (confirm('確定要停用此會員嗎?')) {
+                alert('會員已停用');
+            }
+        }
+
+        // 點擊 modal 外部關閉
+        window.onclick = function(event) {
+            const createModal = document.getElementById('createModal');
+            const editModal = document.getElementById('editModal');
+            if (event.target == createModal) {
+                closeCreateModal();
+            }
+            if (event.target == editModal) {
+                closeEditModal();
+            }
+        }
+
+        console.log('會員管理頁面已載入');
+    </script>
+</body>
+</html>
